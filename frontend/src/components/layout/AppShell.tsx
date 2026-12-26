@@ -1,12 +1,14 @@
+import { useState } from "react";
 import {
   Compass,
   LogOut,
   MapPin,
   ReceiptText,
   ShoppingBag,
+  Sparkles,
   UserCircle2,
 } from "lucide-react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../contexts/AuthContext";
 import { useCart } from "../../contexts/CartContext";
@@ -18,6 +20,8 @@ export function AppShell() {
   const { user, logout } = useAuth();
   const { cart, setDrawerOpen } = useCart();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [genieOpen, setGenieOpen] = useState(false);
 
   const handleLogout = async () => {
     await logout();
@@ -72,6 +76,17 @@ export function AppShell() {
           </nav>
 
           <div className="flex items-center gap-2">
+            {location.pathname !== "/chat" ? (
+              <button
+                type="button"
+                onClick={() => setGenieOpen((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3.5 py-2 text-sm font-bold text-white shadow-sm shadow-brand-600/25 transition hover:bg-brand-700"
+                aria-label="Ask Genie"
+              >
+                <Sparkles className="h-4 w-4" />
+                <span>Ask Genie</span>
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
@@ -126,7 +141,7 @@ export function AppShell() {
       </nav>
 
       <CartDrawer />
-      <GenieChatbotWidget />
+      <GenieChatbotWidget open={genieOpen} onOpenChange={setGenieOpen} />
     </div>
   );
 }

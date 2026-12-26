@@ -310,7 +310,20 @@ def _execute_single_tool(
             return order_res
 
         if tool_name == "track_order":
-            res = order_service.track_order(db, user, args.order_id)  # type: ignore[attr-defined]
+            target_order_id = str(args.order_id).strip()  # type: ignore[attr-defined]
+            if target_order_id.lower() == "latest":
+                recent = order_service.list_orders(db, user, limit=1, offset=0)
+                orders_list = recent.get("orders") or []
+                if not orders_list:
+                    return {
+                        "error": {
+                            "code": "ORDER_NOT_FOUND",
+                            "message": "You have no orders yet to track.",
+                            "details": {},
+                        }
+                    }
+                target_order_id = str(orders_list[0]["order_id"])
+            res = order_service.track_order(db, user, target_order_id)
             cards["order"] = res
             return res
 

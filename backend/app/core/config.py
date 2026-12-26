@@ -52,8 +52,8 @@ class Settings(BaseSettings):
     # (NEVER derived from JWT_SECRET; generate via Fernet.generate_key().decode())
     agent_confirmation_encryption_key: str = ""
 
-    # LLM Provider (Gemini default; OpenAI supported via same adapter in later phases)
-    llm_provider: Literal["gemini", "openai"] = "gemini"
+    # LLM Provider (Gemini default; OpenAI and offline local tool-caller supported)
+    llm_provider: Literal["gemini", "openai", "local"] = "gemini"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-2.5-flash"
     openai_api_key: str = ""

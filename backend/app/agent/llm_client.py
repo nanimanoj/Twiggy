@@ -308,6 +308,10 @@ class OpenAIProvider:
 def get_llm_provider() -> LLMProvider:
     """Instantiate the configured LLM provider (`LLM_PROVIDER=gemini` default)."""
     settings = get_settings()
+    if settings.llm_provider == "local":
+        from app.agent.local_provider import LocalGenieProvider
+
+        return LocalGenieProvider()
     if settings.llm_provider == "gemini":
         return GeminiProvider(settings.gemini_api_key.strip(), settings.gemini_model)
     if settings.llm_provider == "openai":
