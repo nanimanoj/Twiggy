@@ -1,0 +1,136 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --tg-orange: #f97316;
+  --tg-cream: #fffbf7;
+  --tg-charcoal: #25211f;
+  --tg-gold: #f5c46a;
+  --tg-white: #ffffff;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    background-color: var(--tg-cream);
+    color: var(--tg-charcoal);
+  }
+
+  body {
+    @apply bg-cream text-ink font-sans antialiased;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes tg-steam-rise {
+  0%,
+  100% {
+    transform: translateY(0px);
+    opacity: 0.45;
+  }
+  50% {
+    transform: translateY(-2.5px);
+    opacity: 0.95;
+  }
+}
+
+@keyframes tg-sparkle-twinkle {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+@keyframes tg-swirl-flow {
+  0%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.75;
+  }
+  50% {
+    stroke-dashoffset: 8;
+    opacity: 1;
+  }
+}
+
+.tg-steam-1 {
+  animation: tg-steam-rise 2.6s ease-in-out infinite;
+}
+
+.tg-steam-2 {
+  animation: tg-steam-rise 2.6s ease-in-out 0.7s infinite;
+}
+
+.tg-sparkle-1 {
+  transform-origin: 11px 13.5px;
+  animation: tg-sparkle-twinkle 2.4s ease-in-out infinite;
+}
+
+.tg-sparkle-2 {
+  transform-origin: 36px 11.8px;
+  animation: tg-sparkle-twinkle 2.4s ease-in-out 1.1s infinite;
+}
+
+.tg-swirl {
+  animation: tg-swirl-flow 3.2s ease-in-out infinite;
+}
+
+.tg-map-marker {
+  background: transparent;
+  border: none;
+}
+
+@keyframes tg-rider-pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.6;
+  }
+  70% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.tg-rider-pulse {
+  animation: tg-rider-pulse-ring 1.8s ease-out infinite;
+}
+
+.leaflet-container {
+  font-family: inherit;
+  z-index: 10;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tg-steam-1,
+  .tg-steam-2,
+  .tg-sparkle-1,
+  .tg-sparkle-2,
+  .tg-swirl,
+  .tg-rider-pulse {
+    animation: none;
+  }
+}

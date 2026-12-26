@@ -1,0 +1,278 @@
+{
+  "aloo-paratha": {
+    "name": "Aloo Paratha",
+    "path": "/images/dishes/aloo-paratha.jpg",
+    "bytes": 74687,
+    "source_title": "File:Aloo Paratha (96238).jpg"
+  },
+  "chettinad-chicken": {
+    "name": "Chettinad Chicken",
+    "path": "/images/dishes/chettinad-chicken.jpg",
+    "bytes": 111566,
+    "source_title": "File:ChickenChettinad.JPG"
+  },
+  "crab-masala": {
+    "name": "Crab Masala",
+    "path": "/images/dishes/crab-masala.jpg",
+    "bytes": 46701,
+    "source_title": "File:Crab Masala Curry.jpg"
+  },
+  "dal-makhani": {
+    "name": "Dal Makhani",
+    "path": "/images/dishes/dal-makhani.jpg",
+    "bytes": 41141,
+    "source_title": "File:Dal Makhani.jpg"
+  },
+  "fruit-custard": {
+    "name": "Fruit Custard",
+    "path": "/images/dishes/fruit-custard.jpg",
+    "bytes": 54041,
+    "source_title": "wikipedia:Fruit_salad"
+  },
+  "kung-pao-chicken": {
+    "name": "Kung Pao Chicken",
+    "path": "/images/dishes/kung-pao-chicken.jpg",
+    "bytes": 62316,
+    "source_title": "File:Kung Pao Chicken at Yujiayan Restaurant (20230510123120).jpg"
+  },
+  "mutton-biryani": {
+    "name": "Mutton Biryani",
+    "path": "/images/dishes/mutton-biryani.jpg",
+    "bytes": 85485,
+    "source_title": "File:A home made plate of mutton biryani served with chicken kassa cooked in the bengali style.jpg"
+  },
+  "paneer-biryani": {
+    "name": "Paneer Biryani",
+    "path": "/images/dishes/paneer-biryani.jpg",
+    "bytes": 48834,
+    "source_title": "File:Biryani in Hyderabad.jpg"
+  },
+  "paneer-butter-masala": {
+    "name": "Paneer Butter Masala",
+    "path": "/images/dishes/paneer-butter-masala.jpg",
+    "bytes": 79557,
+    "source_title": "File:Paneer butter masala 2.jpg"
+  },
+  "rogan-josh": {
+    "name": "Rogan Josh",
+    "path": "/images/dishes/rogan-josh.jpg",
+    "bytes": 34819,
+    "source_title": "File:Rogan josh02.jpg"
+  },
+  "sprouts-chaat": {
+    "name": "Sprouts Chaat",
+    "path": "/images/dishes/sprouts-chaat.jpg",
+    "bytes": 57874,
+    "source_title": "File:Sprout Chaat.jpg"
+  },
+  "vada-pav": {
+    "name": "Vada Pav",
+    "path": "/images/dishes/vada-pav.jpg",
+    "bytes": 44818,
+    "source_title": "File:Crunchy Crispy Vada pav.jpg"
+  },
+  "bhel-puri": {
+    "name": "Bhel Puri",
+    "path": "/images/dishes/bhel-puri.jpg",
+    "bytes": 52275,
+    "source_title": "File:Bhel puri chat, photographed in West Bengal, India, September 24, 2024.jpg"
+  },
+  "butter-chicken": {
+    "name": "Butter Chicken",
+    "path": "/images/dishes/butter-chicken.jpg",
+    "bytes": 33546,
+    "source_title": "File:Chicken makhani.jpg"
+  },
+  "chicken-kathi-roll": {
+    "name": "Chicken Kathi Roll",
+    "path": "/images/dishes/chicken-kathi-roll.jpg",
+    "bytes": 39430,
+    "source_title": "File:Chicken-kathi-roll-recipe.jpg"
+  },
+  "chilli-paneer": {
+    "name": "Chilli Paneer",
+    "path": "/images/dishes/chilli-paneer.jpg",
+    "bytes": 70744,
+    "source_title": "File:Chilly Paneer 01.jpg"
+  },
+  "chocolate-brownie": {
+    "name": "Chocolate Brownie",
+    "path": "/images/dishes/chocolate-brownie.jpg",
+    "bytes": 49677,
+    "source_title": "wikipedia:Chocolate_brownie"
+  },
+  "chole-bhature": {
+    "name": "Chole Bhature",
+    "path": "/images/dishes/chole-bhature.jpg",
+    "bytes": 31661,
+    "source_title": "wikipedia:Chole_bhature"
+  },
+  "dabeli": {
+    "name": "Dabeli",
+    "path": "/images/dishes/dabeli.jpg",
+    "bytes": 62982,
+    "source_title": "wikipedia:Dabeli"
+  },
+  "egg-biryani": {
+    "name": "Egg Biryani",
+    "path": "/images/dishes/egg-biryani.jpg",
+    "bytes": 68629,
+    "source_title": "wikipedia:Egg_biryani"
+  },
+  "egg-fried-rice": {
+    "name": "Egg Fried Rice",
+    "path": "/images/dishes/egg-fried-rice.jpg",
+    "bytes": 48292,
+    "source_title": "wikipedia:Fried_rice"
+  },
+  "fish-fry": {
+    "name": "Fish Fry",
+    "path": "/images/dishes/fish-fry.jpg",
+    "bytes": 59486,
+    "source_title": "wikipedia:Fish_fry"
+  },
+  "grilled-chicken-bowl": {
+    "name": "Grilled Chicken Bowl",
+    "path": "/images/dishes/grilled-chicken-bowl.jpg",
+    "bytes": 49608,
+    "source_title": "wikipedia:Chicken_salad"
+  },
+  "gulab-jamun": {
+    "name": "Gulab Jamun",
+    "path": "/images/dishes/gulab-jamun.jpg",
+    "bytes": 37528,
+    "source_title": "File:Two Gulab Jamun in a plate 01.jpg"
+  },
+  "hyderabadi-chicken-biryani": {
+    "name": "Hyderabadi Chicken Biryani",
+    "path": "/images/dishes/hyderabadi-chicken-biryani.jpg",
+    "bytes": 69314,
+    "source_title": "wikipedia:Hyderabadi_biryani"
+  },
+  "idli-sambar": {
+    "name": "Idli Sambar",
+    "path": "/images/dishes/idli-sambar.jpg",
+    "bytes": 56498,
+    "source_title": "File:Idli Sambar-Noida-UP-SP004.jpg"
+  },
+  "jeera-rice": {
+    "name": "Jeera Rice",
+    "path": "/images/dishes/jeera-rice.jpg",
+    "bytes": 33914,
+    "source_title": "File:Jeera-rice.JPG"
+  },
+  "kadai-paneer": {
+    "name": "Kadai Paneer",
+    "path": "/images/dishes/kadai-paneer.jpg",
+    "bytes": 39928,
+    "source_title": "File:Kadai paneer with garlic naan.jpg"
+  },
+  "lemon-rice": {
+    "name": "Lemon Rice",
+    "path": "/images/dishes/lemon-rice.jpg",
+    "bytes": 78730,
+    "source_title": "File:Chitranna (Lemon Rice) prepared by an indian woman.jpg"
+  },
+  "masala-dosa": {
+    "name": "Masala Dosa",
+    "path": "/images/dishes/masala-dosa.jpg",
+    "bytes": 62773,
+    "source_title": "wikipedia:Masala_dosa"
+  },
+  "medu-vada": {
+    "name": "Medu Vada",
+    "path": "/images/dishes/medu-vada.jpg",
+    "bytes": 98229,
+    "source_title": "wikipedia:Medu_vada"
+  },
+  "millet-khichdi": {
+    "name": "Millet Khichdi",
+    "path": "/images/dishes/millet-khichdi.jpg",
+    "bytes": 59065,
+    "source_title": "wikipedia:Khichdi_(dish)"
+  },
+  "mysore-masala-dosa": {
+    "name": "Mysore Masala Dosa",
+    "path": "/images/dishes/mysore-masala-dosa.jpg",
+    "bytes": 62773,
+    "source_title": "wikipedia:Masala_dosa"
+  },
+  "paneer-tikka-salad": {
+    "name": "Paneer Tikka Salad",
+    "path": "/images/dishes/paneer-tikka-salad.jpg",
+    "bytes": 69992,
+    "source_title": "wikipedia:Paneer_tikka"
+  },
+  "pani-puri": {
+    "name": "Pani Puri",
+    "path": "/images/dishes/pani-puri.jpg",
+    "bytes": 50430,
+    "source_title": "wikipedia:Panipuri"
+  },
+  "pav-bhaji": {
+    "name": "Pav Bhaji",
+    "path": "/images/dishes/pav-bhaji.jpg",
+    "bytes": 57400,
+    "source_title": "wikipedia:Pav_bhaji"
+  },
+  "peanut-chikki": {
+    "name": "Peanut Chikki",
+    "path": "/images/dishes/peanut-chikki.jpg",
+    "bytes": 41872,
+    "source_title": "wikipedia:Chikki"
+  },
+  "prawn-curry": {
+    "name": "Prawn Curry",
+    "path": "/images/dishes/prawn-curry.jpg",
+    "bytes": 69684,
+    "source_title": "wikipedia:Shrimp_curry"
+  },
+  "quinoa-salad": {
+    "name": "Quinoa Salad",
+    "path": "/images/dishes/quinoa-salad.jpg",
+    "bytes": 41094,
+    "source_title": "File:Healthy quinoa salad with dried fruit.jpg"
+  },
+  "rasmalai": {
+    "name": "Rasmalai",
+    "path": "/images/dishes/rasmalai.jpg",
+    "bytes": 77059,
+    "source_title": "File:Rasmalai with carrot.jpg"
+  },
+  "rava-upma": {
+    "name": "Rava Upma",
+    "path": "/images/dishes/rava-upma.jpg",
+    "bytes": 36932,
+    "source_title": "wikipedia:Upma"
+  },
+  "schezwan-fried-rice": {
+    "name": "Schezwan Fried Rice",
+    "path": "/images/dishes/schezwan-fried-rice.jpg",
+    "bytes": 50900,
+    "source_title": "wikipedia:Yangzhou_fried_rice"
+  },
+  "veg-dum-biryani": {
+    "name": "Veg Dum Biryani",
+    "path": "/images/dishes/veg-dum-biryani.jpg",
+    "bytes": 68629,
+    "source_title": "wikipedia:Biryani"
+  },
+  "veg-hakka-noodles": {
+    "name": "Veg Hakka Noodles",
+    "path": "/images/dishes/veg-hakka-noodles.jpg",
+    "bytes": 64445,
+    "source_title": "wikipedia:Chow_mein"
+  },
+  "veg-manchurian": {
+    "name": "Veg Manchurian",
+    "path": "/images/dishes/veg-manchurian.jpg",
+    "bytes": 39240,
+    "source_title": "wikipedia:Manchurian_(dish)"
+  },
+  "veg-thali-coastal": {
+    "name": "Veg Thali (Coastal)",
+    "path": "/images/dishes/veg-thali-coastal.jpg",
+    "bytes": 53617,
+    "source_title": "wikipedia:Thali"
+  }
+}

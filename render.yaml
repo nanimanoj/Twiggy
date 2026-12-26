@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: twiggy-genie-backend
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    preDeployCommand: alembic upgrade head && python -m app.db.seed
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: AGENT_CONFIRMATION_ENCRYPTION_KEY
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash
+      - key: HIGH_VALUE_THRESHOLD_RUPEES
+        value: "2000"
+      - key: CONFIRMATION_TTL_SECONDS
+        value: "300"
+      - key: FAIL_CLOSED_UNVERIFIED_ALLERGENS
+        value: "true"
+      - key: STRICT_BUDGET_IN_ADD_TO_CART
+        value: "true"
+      - key: DATASET_ZIP_PATH
+        value: ../data/raw/1797832421911-twiggy_genie_v1.zip
