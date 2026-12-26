@@ -23,6 +23,7 @@ class ToolCallRequest:
     call_id: str
     name: str
     arguments: dict[str, Any]
+    thought_signature: bytes | None = None
 
 
 @dataclass(frozen=True)
@@ -124,11 +125,12 @@ class GeminiProvider:
                 if msg.content:
                     parts.append(types.Part(text=msg.content))
                 for tc in msg.tool_calls:
-                    parts.append(
-                        types.Part(
-                            function_call=types.FunctionCall(name=tc.name, args=tc.arguments)
-                        )
-                    )
+                    part_kwargs: dict[str, Any] = {
+                        "function_call": types.FunctionCall(name=tc.name, args=tc.arguments)
+                    }
+                    if tc.thought_signature is not None:
+                        part_kwargs["thought_signature"] = tc.thought_signature
+                    parts.append(types.Part(**part_kwargs))
                 if parts:
                     contents.append(types.Content(role="model", parts=parts))
             elif msg.role == "tool":
@@ -198,6 +200,7 @@ class GeminiProvider:
                             call_id=f"call_{uuid.uuid4().hex[:12]}",
                             name=fc.name,
                             arguments=dict(fc.args or {}),
+                            thought_signature=getattr(part, "thought_signature", None),
                         )
                     )
 
