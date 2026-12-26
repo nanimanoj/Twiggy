@@ -78,10 +78,12 @@ export function GenieChatbotWidget({
   const [expandedTraces, setExpandedTraces] = useState<Record<string, boolean>>({});
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
-  const [ttsEnabled, setTtsEnabled] = useState(false);
+  const [ttsEnabled, setTtsEnabled] = useState(true);
   const [isListening, setIsListening] = useState(false);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const sendMessageRef = useRef<(text: string, autoSpeak?: boolean) => Promise<void>>(async () => {});
   const speechSupported = getSpeechRecognitionCtor() !== null;
 
   useEffect(() => {
@@ -103,12 +105,16 @@ export function GenieChatbotWidget({
     return null;
   }
 
-  const speakReply = (text: string) => {
-    if (!ttsEnabled || typeof window === "undefined" || !("speechSynthesis" in window)) {
+  const speakReply = (text: string, forceSpeak = false) => {
+    if ((!ttsEnabled && !forceSpeak) || typeof window === "undefined" || !("speechSynthesis" in window)) {
       return;
     }
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
+    // Clean markdown symbols so speech sounds natural
+    const plainText = text.replace(/[*_`#•]+/g, " ").replace(/\s+/g, " ").trim();
+    if (!plainText) return;
+    const utterance = new SpeechSynthesisUtterance(plainText);
+    utterance.lang = "en-IN";
     utterance.rate = 1.05;
     window.speechSynthesis.speak(utterance);
   };
@@ -128,34 +134,53 @@ export function GenieChatbotWidget({
   };
 
   const toggleVoice = () => {
+    setVoiceError(null);
     if (isListening) {
       recognitionRef.current?.stop();
       setIsListening(false);
       return;
     }
     const Ctor = getSpeechRecognitionCtor();
-    if (!Ctor) return;
+    if (!Ctor) {
+      setVoiceError("Voice input requires Chrome or Edge (Web Speech API).");
+      return;
+    }
+    // Cancel any ongoing speech readout before listening
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
     const recognition = new Ctor();
     recognition.lang = "en-IN";
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
     recognition.onresult = (event) => {
       const transcript = event.results?.[0]?.[0]?.transcript?.trim();
+      setIsListening(false);
       if (transcript) {
-        setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+        setTtsEnabled(true);
+        void sendMessageRef.current(transcript, true);
       }
     };
-    recognition.onerror = () => setIsListening(false);
+    recognition.onerror = () => {
+      setIsListening(false);
+      setVoiceError("Could not hear you. Check mic permission and try again.");
+    };
     recognition.onend = () => setIsListening(false);
     recognitionRef.current = recognition;
-    setIsListening(true);
-    recognition.start();
+    try {
+      setIsListening(true);
+      recognition.start();
+    } catch {
+      setIsListening(false);
+      setVoiceError("Could not start microphone. Please try again.");
+    }
   };
 
-  const sendMessage = async (text: string) => {
+  const sendMessage = async (text: string, autoSpeak = false) => {
     const cleaned = text.trim();
     if (!cleaned || isSending) return;
 
+    setVoiceError(null);
     setInput("");
     setMessages((prev) => [
       ...prev,
@@ -181,7 +206,7 @@ export function GenieChatbotWidget({
           toolTrace: res.tool_trace,
         },
       ]);
-      speakReply(res.reply);
+      speakReply(res.reply, autoSpeak);
       await refreshCart();
     } catch (err) {
       const errMsg =
@@ -196,6 +221,7 @@ export function GenieChatbotWidget({
       setIsSending(false);
     }
   };
+  sendMessageRef.current = sendMessage;
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -381,6 +407,27 @@ export function GenieChatbotWidget({
             ))}
           </div>
 
+          {/* Listening / Voice status banner */}
+          {isListening ? (
+            <div className="flex items-center justify-between border-t border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] font-semibold text-rose-700">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-rose-500" />
+                Listening... speak your order now
+              </span>
+              <button
+                type="button"
+                onClick={toggleVoice}
+                className="underline hover:text-rose-900"
+              >
+                Stop
+              </button>
+            </div>
+          ) : voiceError ? (
+            <div className="border-t border-amber-200 bg-amber-50 px-3 py-1.5 text-[11px] font-medium text-amber-800">
+              {voiceError}
+            </div>
+          ) : null}
+
           {/* Input Bar with Voice + Send */}
           <form
             onSubmit={handleSubmit}
@@ -390,24 +437,29 @@ export function GenieChatbotWidget({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask in English or Hinglish..."
+              placeholder={isListening ? "Listening..." : "Type or tap mic to talk..."}
               className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-200"
             />
-            {speechSupported ? (
-              <button
-                type="button"
-                onClick={toggleVoice}
-                aria-label={isListening ? "Stop voice input" : "Start voice input"}
-                title={isListening ? "Stop listening" : "Voice input"}
-                className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition ${
-                  isListening
-                    ? "border-rose-300 bg-rose-50 text-rose-600"
-                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                }`}
-              >
-                {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-              </button>
-            ) : null}
+            <button
+              type="button"
+              onClick={toggleVoice}
+              disabled={isSending}
+              aria-label={isListening ? "Stop voice input" : "Start voice input"}
+              title={
+                speechSupported
+                  ? isListening
+                    ? "Stop listening"
+                    : "Tap to talk to Genie"
+                  : "Voice input (best in Chrome/Edge)"
+              }
+              className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition disabled:opacity-50 ${
+                isListening
+                  ? "animate-pulse border-rose-400 bg-rose-500 text-white shadow-sm"
+                  : "border-brand-200 bg-brand-50 text-brand-700 hover:bg-brand-100"
+              }`}
+            >
+              {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+            </button>
             <button
               type="submit"
               disabled={isSending || !input.trim()}
