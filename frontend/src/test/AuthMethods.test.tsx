@@ -41,10 +41,10 @@ describe("LoginPage multi-method authentication", () => {
     expect(screen.getByText("+91")).toBeInTheDocument();
     const phoneInput = screen.getByLabelText(/Mobile Number/i);
     expect(phoneInput).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Send OTP/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /^Continue$/i })).toBeDisabled();
 
     await user.type(phoneInput, "9876543210");
-    expect(screen.getByRole("button", { name: /Send OTP/i })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /^Continue$/i })).toBeEnabled();
   });
 
   it("shows Google Sign-In tab with honest unconfigured notice when client ID is absent", async () => {

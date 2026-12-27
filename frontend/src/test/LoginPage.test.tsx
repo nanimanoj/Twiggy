@@ -15,8 +15,20 @@ describe("LoginPage", () => {
 
   it("renders matching split-screen branding, toggles password visibility, and signs in with redirect", async () => {
     const user = userEvent.setup();
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      if (String(input).includes("/api/auth/config")) {
+        return new Response(
+          JSON.stringify({
+            google_enabled: false,
+            google_client_id: null,
+            phone_otp_enabled: false,
+            otp_expiry_seconds: 300,
+            otp_resend_cooldown_seconds: 60,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response(
         JSON.stringify({
           token: "login-jwt-token",
           token_type: "bearer",
@@ -40,8 +52,8 @@ describe("LoginPage", () => {
           },
         }),
         { status: 200, headers: { "Content-Type": "application/json" } }
-      )
-    );
+      );
+    });
 
     render(
       <MemoryRouter initialEntries={[{ pathname: "/login", state: { from: "/orders" } }]}>
@@ -54,7 +66,10 @@ describe("LoginPage", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText("Welcome back. Your cravings are waiting.")).toBeInTheDocument();
+    expect(screen.getByText("Your cravings. Your rules. Your Genie.")).toBeInTheDocument();
+    expect(screen.getByText("Login or create an account")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: /Email/i }));
 
     const passwordInput = screen.getByLabelText(/^Password$/i);
     expect(passwordInput).toHaveAttribute("type", "password");
@@ -65,9 +80,11 @@ describe("LoginPage", () => {
     await user.type(passwordInput, "StrongPassword123");
     await user.click(screen.getByRole("button", { name: /^Sign In$/i }));
 
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchSpy.mock.calls[0];
-    expect(String(url)).toMatch(/\/api\/auth\/login$/);
+    const loginCall = fetchSpy.mock.calls.find(([url]) =>
+      String(url).match(/\/api\/auth\/login$/)
+    );
+    expect(loginCall).toBeDefined();
+    const [, init] = loginCall!;
     expect(JSON.parse(String(init?.body))).toEqual({
       email: "aarav@example.com",
       password: "StrongPassword123",
@@ -78,8 +95,20 @@ describe("LoginPage", () => {
 
   it("displays alert banner on invalid credentials", async () => {
     const user = userEvent.setup();
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      if (String(input).includes("/api/auth/config")) {
+        return new Response(
+          JSON.stringify({
+            google_enabled: false,
+            google_client_id: null,
+            phone_otp_enabled: false,
+            otp_expiry_seconds: 300,
+            otp_resend_cooldown_seconds: 60,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response(
         JSON.stringify({
           error: {
             code: "INVALID_CREDENTIALS",
@@ -88,8 +117,8 @@ describe("LoginPage", () => {
           },
         }),
         { status: 401, headers: { "Content-Type": "application/json" } }
-      )
-    );
+      );
+    });
 
     render(
       <MemoryRouter>
@@ -99,6 +128,7 @@ describe("LoginPage", () => {
       </MemoryRouter>
     );
 
+    await user.click(screen.getByRole("tab", { name: /Email/i }));
     await user.type(screen.getByLabelText(/^Email$/i), "wrong@example.com");
     await user.type(screen.getByLabelText(/^Password$/i), "WrongPassword");
     await user.click(screen.getByRole("button", { name: /^Sign In$/i }));

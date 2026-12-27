@@ -10,6 +10,7 @@ interface PhoneOtpFormProps {
   purpose: "login" | "register";
   phoneOtpEnabled: boolean | null;
   onSuccess: () => void;
+  submitLabel?: string;
   registrationProfile?: {
     full_name: string;
     email?: string | null;
@@ -27,6 +28,7 @@ export function PhoneOtpForm({
   purpose,
   phoneOtpEnabled,
   onSuccess,
+  submitLabel,
   registrationProfile,
 }: PhoneOtpFormProps) {
   const { sendOtp, verifyOtp } = useAuth();
@@ -232,10 +234,10 @@ export function PhoneOtpForm({
           <Button
             type="submit"
             size="lg"
-            className="w-full py-3 text-base shadow-lg shadow-brand-500/25"
+            className="w-full rounded-xl bg-[#F97316] py-3 text-base font-bold text-white shadow-md shadow-[#F97316]/25 transition hover:bg-[#EA580C]"
             disabled={isBusy || digits.length !== 10}
           >
-            {isBusy ? "Sending OTP..." : "Send OTP"}
+            {isBusy ? "Sending OTP..." : submitLabel || "Send OTP"}
           </Button>
         </form>
       ) : (

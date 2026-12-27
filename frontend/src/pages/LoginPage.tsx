@@ -6,6 +6,7 @@ import {
   Lock,
   Mail,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -39,7 +40,6 @@ export function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (method === "email" || authConfig !== null) return;
     let active = true;
     fetchAuthConfig()
       .then((cfg) => {
@@ -59,7 +59,7 @@ export function LoginPage() {
     return () => {
       active = false;
     };
-  }, [method, authConfig, fetchAuthConfig]);
+  }, [fetchAuthConfig]);
 
   const handleAuthSuccess = useCallback(() => {
     navigate(from, { replace: true });
@@ -80,85 +80,141 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-cream lg:grid lg:grid-cols-12">
-      {/* Left Split Panel — Matching Editorial Food Photography & Branding */}
-      <aside className="relative flex flex-col justify-between overflow-hidden bg-ink text-white lg:col-span-5 lg:min-h-screen">
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#FFFBF7] text-[#25211F] lg:grid lg:grid-cols-12">
+      {/* Left Split Panel — Minimal Editorial Food Photography & Twiggy Genie Branding */}
+      <aside className="relative flex flex-col justify-between overflow-hidden bg-[#25211F] text-white lg:col-span-6 lg:min-h-screen">
         <img
           src={registerHeroImg}
-          alt="Fresh gourmet Indian dishes including saffron biryani and crispy masala dosa"
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          alt="Fresh gourmet Indian biryani, dosa, and curries"
+          className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-700 hover:scale-[1.02]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-ink-900/95 via-ink-900/70 to-ink-900/55 lg:bg-gradient-to-br lg:from-ink-900/85 lg:via-ink-900/65 lg:to-ink/85"
+          className="absolute inset-0 bg-gradient-to-t from-[#25211F]/95 via-[#25211F]/55 to-[#25211F]/40 lg:bg-gradient-to-br lg:from-[#25211F]/80 lg:via-[#25211F]/45 lg:to-[#25211F]/85"
         />
 
-        <div className="relative z-10 flex flex-col justify-between gap-8 p-6 sm:p-10 lg:h-full lg:p-12">
-          <div className="flex items-center gap-3">
+        <div className="relative z-10 flex h-full flex-col justify-between gap-6 p-6 sm:p-10 lg:p-14">
+          {/* Brand Logo */}
+          <Link to="/" className="inline-flex w-fit items-center gap-3">
             <TwiggyGenieLogo size="md" />
-            <div>
+            <div className="leading-tight">
               <span className="text-xl font-extrabold tracking-tight text-white">
-                Twiggy
+                Twiggy Genie
               </span>
-              <p className="text-xs font-medium text-magic/90">AI Food Commerce</p>
             </div>
-          </div>
+          </Link>
 
-          <div className="max-w-md space-y-4">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-semibold text-magic-soft backdrop-blur-sm">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
-              Diet, allergen &amp; budget protected
+          {/* Editorial Headline */}
+          <div className="max-w-md space-y-3 py-4 lg:py-0">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white backdrop-blur-md">
+              <Sparkles className="h-3.5 w-3.5 text-[#F97316]" />
+              AI-powered, allergen &amp; budget safe
             </div>
-
-            <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
-              Welcome back. Your cravings are waiting.
+            <h2 className="text-3xl font-extrabold leading-[1.15] tracking-tight text-white sm:text-4xl lg:text-[42px]">
+              Your cravings. Your rules. Your Genie.
             </h2>
-
-            <p className="text-sm leading-relaxed text-ink-200 sm:text-base">
-              Pick up right where you left off—your saved dietary rules, blocked allergens, active
-              cart, and live order tracking are ready for you.
+            <p className="text-sm leading-relaxed text-white/80 sm:text-base">
+              Order with your diet, blocked allergens, and spending limit enforced automatically
+              by Twiggy Genie.
             </p>
           </div>
 
-          <div className="hidden grid-cols-3 gap-3 border-t border-white/15 pt-6 text-xs text-ink-200 lg:grid">
-            <div>
-              <p className="font-bold text-white">Safety-First AI</p>
-              <p className="mt-0.5 text-ink-300">Natural-language ordering</p>
-            </div>
-            <div>
-              <p className="font-bold text-white">Live Tracking</p>
-              <p className="mt-0.5 text-ink-300">Real-time order timeline</p>
-            </div>
-            <div>
-              <p className="font-bold text-white">Explicit Consent</p>
-              <p className="mt-0.5 text-ink-300">Verified order previews</p>
-            </div>
+          {/* Subtle Trust Footer (Desktop) */}
+          <div className="hidden items-center gap-6 border-t border-white/15 pt-5 text-xs font-medium text-white/80 lg:flex">
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4 text-emerald-400" />
+              Verified OTP Login
+            </span>
+            <span>6 Cities</span>
+            <span>120+ Restaurants</span>
           </div>
         </div>
       </aside>
 
-      {/* Right Split Panel — Sign In Card */}
-      <main className="flex items-center justify-center px-4 py-10 sm:px-8 lg:col-span-7">
-        <div className="w-full max-w-md rounded-3xl border border-ink-200/80 bg-white p-7 shadow-xl shadow-ink/5 sm:p-9">
+      {/* Right Split Panel — Clean Minimal Login Card */}
+      <main className="flex items-center justify-center bg-[#FFFBF7] px-4 py-10 sm:px-8 lg:col-span-6 lg:px-14">
+        <div className="w-full max-w-[440px] rounded-3xl border border-[#25211F]/10 bg-white p-6 shadow-[0_12px_40px_rgba(37,33,31,0.06)] transition-shadow sm:p-9">
+          {/* Card Header */}
           <div className="mb-6">
-            <h1 className="text-2xl font-extrabold tracking-tight text-ink-900 sm:text-3xl">
-              Sign In
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#F97316]">
+              Welcome to Twiggy Genie
+            </p>
+            <h1 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#25211F] sm:text-[28px]">
+              Login or create an account
             </h1>
-            <p className="mt-1.5 text-sm text-ink-600">
-              Sign in to access your personalized menu and Twiggy assistant.
+            <p className="mt-1.5 text-sm text-[#25211F]/65">
+              Sign in quickly with your mobile number, Google, or email.
             </p>
           </div>
 
+          {/* Auth Method Tabs — Mobile OTP primary, plus Google and Email */}
           <AuthMethodTabs
             value={method}
             onChange={(next) => {
               setMethod(next);
               setError(null);
             }}
-            methods={["phone", "google"]}
+            methods={["phone", "google", "email"]}
           />
 
-          {method === "email" ? (
+          {/* Primary Content Area */}
+          {method === "phone" ? (
+            <div className="space-y-4">
+              <PhoneOtpForm
+                purpose="login"
+                submitLabel="Continue"
+                phoneOtpEnabled={authConfig?.phone_otp_enabled ?? null}
+                onSuccess={handleAuthSuccess}
+              />
+
+              <div className="relative py-1">
+                <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                  <div className="w-full border-t border-[#25211F]/10" />
+                </div>
+                <div className="relative flex justify-center">
+                  <span className="bg-white px-3 text-[11px] font-semibold uppercase tracking-wider text-[#25211F]/45">
+                    or continue with
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMethod("google");
+                  setError(null);
+                }}
+                className="flex w-full items-center justify-center gap-2.5 rounded-xl border border-[#25211F]/15 bg-white px-4 py-2.5 text-sm font-semibold text-[#25211F] transition hover:border-[#F97316]/40 hover:bg-[#FFFBF7]"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true" className="h-4 w-4">
+                  <path
+                    fill="#4285F4"
+                    d="M21.35 11.1H12v2.9h5.35c-.23 1.4-1.64 4.1-5.35 4.1-3.22 0-5.85-2.66-5.85-5.95S8.78 6.2 12 6.2c1.83 0 3.06.78 3.76 1.45l2.56-2.46C16.68 3.66 14.55 2.7 12 2.7 6.86 2.7 2.7 6.86 2.7 12s4.16 9.3 9.3 9.3c5.37 0 8.93-3.77 8.93-9.08 0-.61-.07-1.08-.15-1.12z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M3.73 7.72l2.38 1.75C6.75 7.6 9.14 6.2 12 6.2c1.83 0 3.06.78 3.76 1.45l2.56-2.46C16.68 3.66 14.55 2.7 12 2.7c-3.59 0-6.7 2.02-8.27 5.02z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M12 21.3c2.48 0 4.56-.82 6.08-2.22l-2.81-2.31c-.78.54-1.82.92-3.27.92-3.68 0-5.08-2.66-5.33-4.05L4.23 15.5c1.56 3.09 4.74 5.8 7.77 5.8z"
+                  />
+                  <path
+                    fill="#EA4335"
+                    d="M4.23 15.5l2.44-1.86A5.95 5.95 0 0 1 6.15 12c0-.58.1-1.14.27-1.66L3.73 7.72A9.25 9.25 0 0 0 2.7 12c0 1.25.25 2.44.71 3.5h.82z"
+                  />
+                </svg>
+                Continue with Google
+              </button>
+            </div>
+          ) : method === "google" ? (
+            <GoogleSignInPanel
+              mode="login"
+              googleEnabled={authConfig?.google_enabled ?? null}
+              googleClientId={authConfig?.google_client_id ?? null}
+              onSuccess={handleAuthSuccess}
+            />
+          ) : (
             <>
               {locationState?.registered && !error ? (
                 <div
@@ -184,12 +240,12 @@ export function LoginPage() {
                 <div>
                   <label
                     htmlFor="login-email"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-600"
+                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#25211F]/70"
                   >
                     Email
                   </label>
                   <div className="relative">
-                    <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-ink-400" />
+                    <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#25211F]/40" />
                     <input
                       id="login-email"
                       type="email"
@@ -197,7 +253,7 @@ export function LoginPage() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="w-full rounded-xl border border-ink-200 bg-cream/50 py-2.5 pl-10 pr-3.5 text-sm text-ink-900 transition focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-200"
+                      className="w-full rounded-xl border border-[#25211F]/15 bg-[#FFFBF7] py-2.5 pl-10 pr-3.5 text-sm text-[#25211F] transition focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20"
                     />
                   </div>
                 </div>
@@ -205,12 +261,12 @@ export function LoginPage() {
                 <div>
                   <label
                     htmlFor="login-password"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-ink-600"
+                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#25211F]/70"
                   >
                     Password
                   </label>
                   <div className="relative">
-                    <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-ink-400" />
+                    <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-[#25211F]/40" />
                     <input
                       id="login-password"
                       type={showPassword ? "text" : "password"}
@@ -218,12 +274,12 @@ export function LoginPage() {
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       placeholder="••••••••"
-                      className="w-full rounded-xl border border-ink-200 bg-cream/50 py-2.5 pl-10 pr-10 text-sm text-ink-900 transition focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-200"
+                      className="w-full rounded-xl border border-[#25211F]/15 bg-[#FFFBF7] py-2.5 pl-10 pr-10 text-sm text-[#25211F] transition focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword((prev) => !prev)}
-                      className="absolute right-3 top-2.5 rounded-md p-0.5 text-ink-400 hover:text-ink-700"
+                      className="absolute right-3 top-2.5 rounded-md p-0.5 text-[#25211F]/45 hover:text-[#25211F]"
                       aria-label={showPassword ? "Hide password" : "Show password"}
                     >
                       {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -234,31 +290,22 @@ export function LoginPage() {
                 <Button
                   type="submit"
                   size="lg"
-                  className="mt-2 w-full py-3 text-base shadow-lg shadow-brand-500/25"
+                  className="mt-2 w-full rounded-xl bg-[#F97316] py-3 text-base font-bold text-white shadow-md shadow-[#F97316]/25 transition hover:bg-[#EA580C]"
                   disabled={isSubmitting}
                 >
                   {isSubmitting ? "Signing in..." : "Sign In"}
                 </Button>
               </form>
             </>
-          ) : method === "phone" ? (
-            <PhoneOtpForm
-              purpose="login"
-              phoneOtpEnabled={authConfig?.phone_otp_enabled ?? null}
-              onSuccess={handleAuthSuccess}
-            />
-          ) : (
-            <GoogleSignInPanel
-              mode="login"
-              googleEnabled={authConfig?.google_enabled ?? null}
-              googleClientId={authConfig?.google_client_id ?? null}
-              onSuccess={handleAuthSuccess}
-            />
           )}
 
-          <p className="mt-6 border-t border-ink-100 pt-5 text-center text-sm text-ink-600">
-            New to Twiggy?{" "}
-            <Link to="/register" className="font-semibold text-brand-600 hover:underline">
+          {/* Footer Link */}
+          <p className="mt-6 border-t border-[#25211F]/10 pt-5 text-center text-sm text-[#25211F]/65">
+            New to Twiggy Genie?{" "}
+            <Link
+              to="/register"
+              className="font-bold text-[#F97316] transition hover:text-[#EA580C] hover:underline"
+            >
               Create account →
             </Link>
           </p>
