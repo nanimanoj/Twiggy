@@ -31,3 +31,6 @@ httpx2>=2.18.0,<3.0.0
 
 # SMS / Twilio Verify
 twilio>=9.0.0,<10.0.0
+
+# Payments (Razorpay Standard Checkout)
+razorpay>=1.4.2,<2.0.0
