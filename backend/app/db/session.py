@@ -1,9 +1,11 @@
 """SQLAlchemy engine and session factory configured for Neon PostgreSQL (and SQLite test fallback)."""
 
 from collections.abc import Generator
+import ssl
 from typing import Any
 
 from sqlalchemy import Engine, create_engine, event, text
+from sqlalchemy.engine.url import make_url
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import get_settings
@@ -30,6 +32,18 @@ def build_engine(database_url: str) -> Engine:
     kwargs["pool_size"] = settings.db_pool_size
     kwargs["max_overflow"] = settings.db_max_overflow
     kwargs["pool_recycle"] = settings.db_pool_recycle_seconds
+
+    if database_url.startswith("postgresql+pg8000"):
+        url_obj = make_url(database_url)
+        query = dict(url_obj.query)
+        sslmode = str(query.pop("sslmode", "")).lower()
+        # pg8000 does not accept libpq query params like sslmode/channel_binding directly
+        query.pop("channel_binding", None)
+        clean_url = url_obj.set(query=query)
+        if sslmode not in {"", "disable"}:
+            kwargs["connect_args"] = {"ssl_context": ssl.create_default_context()}
+        return create_engine(clean_url, **kwargs)
+
     return create_engine(database_url, **kwargs)
 
 

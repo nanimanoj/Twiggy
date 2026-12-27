@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AlertTriangle, CheckCircle2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
+import { DeliveryAddressMapPicker } from "../components/cart/DeliveryAddressMapPicker";
 import { PricingBreakdown } from "../components/cart/PricingBreakdown";
 import { Button } from "../components/common/Button";
 import { DishThumbnail } from "../components/common/DishThumbnail";
@@ -191,6 +192,13 @@ export function CartPage() {
               onChange={(e) => setDeliveryAddress(e.target.value)}
               placeholder="Apartment, street, landmark"
               className="w-full rounded-xl border border-ink-300 px-3.5 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
+            />
+            <DeliveryAddressMapPicker
+              city={cart.restaurant?.city || user?.profile.city || "Hyderabad"}
+              onSelectAddress={({ address }) => {
+                setDeliveryAddress(address);
+                pushToast("success", "Delivery address selected on map.");
+              }}
             />
           </div>
         </div>

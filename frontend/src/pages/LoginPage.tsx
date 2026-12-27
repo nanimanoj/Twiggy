@@ -30,7 +30,7 @@ export function LoginPage() {
   } | null;
   const from = locationState?.from || "/";
 
-  const [method, setMethod] = useState<AuthMethod>("email");
+  const [method, setMethod] = useState<AuthMethod>("phone");
   const [authConfig, setAuthConfig] = useState<AuthConfigResponse | null>(null);
   const [email, setEmail] = useState(locationState?.email || "");
   const [password, setPassword] = useState("");
@@ -155,6 +155,7 @@ export function LoginPage() {
               setMethod(next);
               setError(null);
             }}
+            methods={["phone", "google"]}
           />
 
           {method === "email" ? (

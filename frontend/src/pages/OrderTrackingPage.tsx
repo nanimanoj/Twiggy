@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   Bike,
   Clock,
-  Info,
   LocateFixed,
   MapPin,
   RefreshCw,
@@ -266,25 +265,7 @@ export function OrderTrackingPage() {
             </span>
           ) : null}
         </div>
-      ) : (
-        <div
-          role="note"
-          className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-magic-border bg-magic-soft px-4 py-3 text-xs text-ink"
-        >
-          <Info className="h-4 w-4 shrink-0 text-magic-dark" />
-          <p className="flex-1 font-medium">
-            <strong className="font-bold">Simulated Live Tracking:</strong> {tracking.disclaimer}{" "}
-            {userLocation
-              ? `Your live GPS destination is active (±${Math.round(userLocation.accuracy ?? 0)}m).`
-              : "Click “Use My Live GPS” to show your real device location on the map."}
-          </p>
-          {!isTerminal ? (
-            <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-ink-600">
-              Auto-refreshes every 5s
-            </span>
-          ) : null}
-        </div>
-      )}
+      ) : null}
 
       {/* Header card with ETA & distance metrics */}
       <div className="rounded-3xl border border-ink-200/80 bg-white p-5 shadow-sm shadow-ink/5 sm:p-6">

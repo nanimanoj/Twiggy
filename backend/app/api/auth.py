@@ -5,6 +5,7 @@ import hashlib
 
 from fastapi import APIRouter, Depends, Request, status
 from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import get_auth_context, get_current_user
@@ -152,12 +153,14 @@ def send_mobile_otp(
 def verify_mobile_otp(
     payload: OtpVerifyRequest,
     db: Session = Depends(get_db),
+    sms_provider: SmsProvider = Depends(get_sms_provider),
 ) -> AuthResponse:
     verified_phone = verify_and_consume_otp(
         db,
         raw_phone=payload.phone_number,
         otp_code=payload.otp,
         purpose=payload.purpose,
+        sms_provider=sms_provider,
     )
     now = datetime.now(timezone.utc)
 
@@ -167,14 +170,7 @@ def verify_mobile_otp(
         .where(User.phone_number == verified_phone)
     ).scalar_one_or_none()
 
-    if payload.purpose == "login":
-        if user is None:
-            db.commit()
-            raise AppError(
-                code="ACCOUNT_NOT_FOUND",
-                message="No account found for this mobile number. Please register first.",
-                status_code=status.HTTP_404_NOT_FOUND,
-            )
+    if user is not None:
         if not user.is_active:
             db.commit()
             raise AppError(
@@ -184,63 +180,84 @@ def verify_mobile_otp(
             )
         user.phone_verified_at = now
     else:
-        # Registration flow
-        if user is not None:
-            if not user.is_active:
+        # Automatically create an account after verified OTP for both login and register.
+        # Keep explicit full_name requirement on the dedicated registration flow.
+        full_name = (payload.full_name or "").strip()
+        if payload.purpose == "register" and not full_name:
+            db.commit()
+            raise AppError(
+                code="VALIDATION_ERROR",
+                message="Full name is required to create an account.",
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            )
+        if not full_name:
+            full_name = f"Twiggy User {verified_phone[-4:]}"
+
+        if payload.email is not None:
+            email_exists = db.execute(
+                select(User).where(User.email == payload.email)
+            ).scalar_one_or_none()
+            if email_exists is not None:
+                db.commit()
+                raise AppError(
+                    code="EMAIL_ALREADY_EXISTS",
+                    message="An account with this email already exists. Please sign in with email or Google.",
+                    status_code=status.HTTP_409_CONFLICT,
+                )
+            account_email = payload.email
+        else:
+            phone_digest = hashlib.sha256(verified_phone.encode("utf-8")).hexdigest()[:16]
+            account_email = f"phone_{phone_digest}@phone.twiggy.local"
+
+        budget_paise = None if payload.budget is None else rupees_to_paise(payload.budget)
+        new_user = User(
+            email=account_email,
+            password_hash=None,
+            full_name=full_name,
+            phone_number=verified_phone,
+            phone_verified_at=now,
+            email_verified=False,
+            auth_provider="phone",
+            is_eval_user=False,
+            is_active=True,
+        )
+        new_user.profile = UserProfile(
+            diet=payload.diet,
+            allergens=payload.allergens,
+            city=payload.city,
+            budget_paise=budget_paise,
+            delivery_address=payload.delivery_address,
+        )
+        new_user.cart = Cart(version=1)
+
+        try:
+            with db.begin_nested():
+                db.add(new_user)
+                db.flush()
+            user = new_user
+        except IntegrityError:
+            # Handle concurrent registration race for the same E.164 phone number safely
+            existing = db.execute(
+                select(User)
+                .options(selectinload(User.profile))
+                .where(User.phone_number == verified_phone)
+            ).scalar_one_or_none()
+            if existing is None:
+                db.commit()
+                raise AppError(
+                    code="EMAIL_ALREADY_EXISTS",
+                    message="An account with this email already exists. Please sign in with email or Google.",
+                    status_code=status.HTTP_409_CONFLICT,
+                )
+            if not existing.is_active:
                 db.commit()
                 raise AppError(
                     code="ACCOUNT_DISABLED",
                     message="This user account is disabled.",
                     status_code=status.HTTP_403_FORBIDDEN,
                 )
-            user.phone_verified_at = now
-        else:
-            full_name = (payload.full_name or "").strip()
-            if not full_name:
-                db.commit()
-                raise AppError(
-                    code="VALIDATION_ERROR",
-                    message="Full name is required to create an account.",
-                    status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                )
-            if payload.email is not None:
-                email_exists = db.execute(
-                    select(User).where(User.email == payload.email)
-                ).scalar_one_or_none()
-                if email_exists is not None:
-                    db.commit()
-                    raise AppError(
-                        code="EMAIL_ALREADY_EXISTS",
-                        message="An account with this email already exists. Please sign in with email or Google.",
-                        status_code=status.HTTP_409_CONFLICT,
-                    )
-                account_email = payload.email
-            else:
-                phone_digest = hashlib.sha256(verified_phone.encode("utf-8")).hexdigest()[:16]
-                account_email = f"phone_{phone_digest}@phone.twiggy.local"
-
-            budget_paise = None if payload.budget is None else rupees_to_paise(payload.budget)
-            user = User(
-                email=account_email,
-                password_hash=None,
-                full_name=full_name,
-                phone_number=verified_phone,
-                phone_verified_at=now,
-                email_verified=False,
-                auth_provider="phone",
-                is_eval_user=False,
-                is_active=True,
-            )
-            user.profile = UserProfile(
-                diet=payload.diet,
-                allergens=payload.allergens,
-                city=payload.city,
-                budget_paise=budget_paise,
-                delivery_address=payload.delivery_address,
-            )
-            user.cart = Cart(version=1)
-            db.add(user)
-            db.flush()
+            existing.phone_verified_at = now
+            user = existing
 
     token, expires_at = _issue_session_token(db, user)
     db.commit()
@@ -369,6 +386,19 @@ def update_me(
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             )
         current_user.full_name = cleaned
+
+    if payload.email is not None and payload.email != current_user.email:
+        email_taken = db.execute(
+            select(User).where(User.email == payload.email, User.id != current_user.id)
+        ).scalar_one_or_none()
+        if email_taken is not None:
+            raise AppError(
+                code="EMAIL_ALREADY_EXISTS",
+                message="An account with this email already exists.",
+                status_code=status.HTTP_409_CONFLICT,
+            )
+        current_user.email = payload.email
+        current_user.email_verified = False
 
     if payload.diet is not None and payload.diet != profile.diet:
         profile.diet = payload.diet

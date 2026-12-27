@@ -63,10 +63,12 @@ class Settings(BaseSettings):
     # Google OAuth 2.0 (Identity Services ID-token verification)
     google_client_id: str = ""
 
-    # Mobile OTP / SMS Provider (disabled default; 'twilio' for real SMS; 'local' dev-only OTP generator)
-    sms_provider: Literal["disabled", "twilio", "local"] = "disabled"
+    # Mobile OTP / SMS Provider (disabled default; 'twilio_verify' for Twilio Verify VA service;
+    # 'twilio' for Messages API; 'local' dev-only OTP generator)
+    sms_provider: Literal["disabled", "twilio", "twilio_verify", "local"] = "disabled"
     twilio_account_sid: str = ""
     twilio_auth_token: str = ""
+    twilio_verify_service_sid: str = ""
     twilio_from_number: str = ""
     twilio_phone_number: str = ""
     twilio_messaging_service_sid: str = ""
@@ -139,6 +141,14 @@ class Settings(BaseSettings):
     def is_sms_otp_configured(self) -> bool:
         if self.sms_provider == "local" and self.app_env != "production":
             return True
+        if self.sms_provider == "twilio_verify":
+            sid = self.twilio_verify_service_sid.strip()
+            return (
+                bool(self.twilio_account_sid.strip())
+                and bool(self.twilio_auth_token.strip())
+                and sid.startswith("VA")
+                and len(sid) >= 10
+            )
         has_sender = bool(self.twilio_messaging_service_sid.strip()) or bool(
             self.effective_twilio_from_number
         )
@@ -152,6 +162,17 @@ class Settings(BaseSettings):
     @property
     def missing_sms_env_vars(self) -> list[str]:
         missing: list[str] = []
+        if self.sms_provider == "twilio_verify":
+            if not self.twilio_account_sid.strip():
+                missing.append("TWILIO_ACCOUNT_SID")
+            if not self.twilio_auth_token.strip():
+                missing.append("TWILIO_AUTH_TOKEN")
+            sid = self.twilio_verify_service_sid.strip()
+            if not sid:
+                missing.append("TWILIO_VERIFY_SERVICE_SID")
+            elif not sid.startswith("VA") or len(sid) < 10:
+                missing.append("TWILIO_VERIFY_SERVICE_SID (must start with 'VA')")
+            return missing
         if self.sms_provider != "twilio":
             missing.append("SMS_PROVIDER=twilio")
         if not self.twilio_account_sid.strip():

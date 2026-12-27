@@ -1,27 +1,36 @@
 import { useState } from "react";
 import {
+  ChevronDown,
   Compass,
+  LocateFixed,
   LogOut,
   MapPin,
   ReceiptText,
   ShoppingBag,
   Sparkles,
   UserCircle2,
+  X,
 } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../../contexts/AuthContext";
 import { useCart } from "../../contexts/CartContext";
+import { useToast } from "../../contexts/ToastContext";
+import { ApiError } from "../../lib/apiClient";
 import { CartDrawer } from "../cart/CartDrawer";
+import { DeliveryAddressMapPicker } from "../cart/DeliveryAddressMapPicker";
 import { GenieChatbotWidget } from "../chat/GenieChatbotWidget";
 import { TwiggyGenieLogo } from "../common/TwiggyGenieLogo";
 
 export function AppShell() {
-  const { user, logout } = useAuth();
+  const { user, logout, updateProfile } = useAuth();
   const { cart, setDrawerOpen } = useCart();
+  const { pushToast } = useToast();
   const navigate = useNavigate();
   const location = useLocation();
   const [genieOpen, setGenieOpen] = useState(false);
+  const [locationModalOpen, setLocationModalOpen] = useState(false);
+  const [locationMode, setLocationMode] = useState<"prompt" | "gps" | "manual">("prompt");
 
   const handleLogout = async () => {
     await logout();
@@ -53,10 +62,27 @@ export function AppShell() {
             </Link>
 
             {user ? (
-              <span className="hidden items-center gap-1.5 whitespace-nowrap rounded-full border border-magic/60 bg-magic-soft px-3 py-1 text-xs font-semibold text-ink lg:inline-flex">
-                <MapPin className="h-3.5 w-3.5 text-brand-500" />
-                {user.profile.city}
-              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setLocationMode("prompt");
+                  setLocationModalOpen(true);
+                }}
+                className="inline-flex max-w-[190px] items-center gap-1.5 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50/80 px-3 py-1 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100"
+                aria-label="Select delivery location"
+              >
+                {user.profile.delivery_address ? (
+                  <MapPin className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                ) : (
+                  <LocateFixed className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                )}
+                <span className="truncate">
+                  {user.profile.delivery_address
+                    ? user.profile.delivery_address
+                    : "Select location"}
+                </span>
+                <ChevronDown className="h-3 w-3 shrink-0 text-emerald-600" />
+              </button>
             ) : null}
           </div>
 
@@ -142,6 +168,109 @@ export function AppShell() {
 
       <CartDrawer />
       <GenieChatbotWidget open={genieOpen} onOpenChange={setGenieOpen} />
+
+      {locationModalOpen && user ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Delivery Location"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+          onClick={() => setLocationModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-3 flex items-start justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+                  <MapPin className="h-5 w-5" />
+                </span>
+                <div>
+                  <h2 className="text-lg font-extrabold text-slate-900">Delivery Location</h2>
+                  <p className="mt-0.5 text-sm font-medium text-slate-700">
+                    Enable location to find restaurants delivering near you.
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    We use your confirmed delivery location to calculate accurate distance and
+                    delivery ETAs.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLocationModalOpen(false)}
+                aria-label="Close location selector"
+                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {user.profile.delivery_address ? (
+              <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 text-xs text-emerald-900">
+                <span className="font-bold">Confirmed:</span> {user.profile.delivery_address}
+              </div>
+            ) : null}
+
+            {locationMode === "prompt" ? (
+              <div className="mt-4 flex flex-col gap-2.5 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => setLocationMode("gps")}
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700"
+                >
+                  <LocateFixed className="h-4 w-4" />
+                  Use my current location
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLocationMode("manual")}
+                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-800 transition hover:bg-slate-50"
+                >
+                  <MapPin className="h-4 w-4 text-slate-500" />
+                  Enter location manually
+                </button>
+              </div>
+            ) : (
+              <DeliveryAddressMapPicker
+                city={user.profile.city}
+                autoDetect={locationMode === "gps"}
+                onSelectAddress={async ({ address }) => {
+                  const low = address.toLowerCase();
+                  const detectedCity =
+                    low.includes("hyderabad") || low.includes("telangana")
+                      ? "Hyderabad"
+                      : low.includes("bengaluru") || low.includes("bangalore")
+                      ? "Bengaluru"
+                      : low.includes("chennai")
+                      ? "Chennai"
+                      : low.includes("delhi")
+                      ? "Delhi"
+                      : low.includes("mumbai")
+                      ? "Mumbai"
+                      : low.includes("pune")
+                      ? "Pune"
+                      : undefined;
+                  try {
+                    await updateProfile({
+                      delivery_address: address,
+                      ...(detectedCity ? { city: detectedCity } : {}),
+                    });
+                    pushToast("success", "Delivery location saved.");
+                    setLocationModalOpen(false);
+                  } catch (err) {
+                    pushToast(
+                      "error",
+                      err instanceof ApiError ? err.message : "Could not save location."
+                    );
+                  }
+                }}
+              />
+            )}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

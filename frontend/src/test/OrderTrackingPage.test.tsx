@@ -115,10 +115,9 @@ describe("OrderTrackingPage", () => {
     renderPage();
 
     await waitFor(() => {
-      expect(screen.getByText(/Simulated Live Tracking:/i)).toBeInTheDocument();
+      expect(screen.getByText("~9 min")).toBeInTheDocument();
     });
-
-    expect(screen.getByText("~9 min")).toBeInTheDocument();
+    expect(screen.queryByText(/Simulated Live Tracking:/i)).not.toBeInTheDocument();
     expect(screen.getByText(/2\.55 km/)).toBeInTheDocument();
     expect(screen.getByText("Confirmed")).toBeInTheDocument();
     expect(screen.getByText("Preparing")).toBeInTheDocument();

@@ -3,6 +3,7 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { LocateFixed, MapPin, Navigation } from "lucide-react";
 
+import { getGoogleMapsApiKey, loadGoogleMapsScript } from "../../lib/googleMaps";
 import type { TrackingDestination, TrackingPartner, TrackingRestaurant } from "../../types/api";
 
 export interface UserGpsLocation {
@@ -48,13 +49,23 @@ export function LiveTrackingMap({
   userLocation = null,
 }: LiveTrackingMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const gmapsContainerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
+  const gmapRef = useRef<any>(null);
+  const griderMarkerRef = useRef<any>(null);
+  const gdestMarkerRef = useRef<any>(null);
+  const gfullLineRef = useRef<any>(null);
+  const gprogLineRef = useRef<any>(null);
   const riderMarkerRef = useRef<L.Marker | null>(null);
   const destMarkerRef = useRef<L.Marker | null>(null);
   const accuracyCircleRef = useRef<L.Circle | null>(null);
   const fullRouteLineRef = useRef<L.Polyline | null>(null);
   const progressLineRef = useRef<L.Polyline | null>(null);
   const [tileError, setTileError] = useState(false);
+  const googleMapsKey = getGoogleMapsApiKey();
+  const [mapEngine, setMapEngine] = useState<"google" | "leaflet">(
+    googleMapsKey ? "google" : "leaflet"
+  );
 
   const effectiveDestLatLng: [number, number] = userLocation
     ? [userLocation.lat, userLocation.lng]
@@ -63,7 +74,110 @@ export function LiveTrackingMap({
   const riderLatLng: [number, number] = [partner.lat, partner.lng];
   const isLivePartner = !partner.is_simulated;
 
+  // Initialize Google Maps when VITE_GOOGLE_MAPS_API_KEY is configured; fall back to Leaflet on error.
   useEffect(() => {
+    if (!googleMapsKey || mapEngine !== "google") return;
+    let cancelled = false;
+    void loadGoogleMapsScript(googleMapsKey).then((ok) => {
+      if (cancelled) return;
+      const gmaps = (window as unknown as { google?: { maps?: any } }).google?.maps;
+      if (!ok || !gmaps || !gmapsContainerRef.current) {
+        setMapEngine("leaflet");
+        return;
+      }
+      if (gmapRef.current) return;
+
+      const restPos = { lat: restaurant.lat, lng: restaurant.lng };
+      const destPos = { lat: effectiveDestLatLng[0], lng: effectiveDestLatLng[1] };
+      const riderPos = { lat: partner.lat, lng: partner.lng };
+
+      const gmap = new gmaps.Map(gmapsContainerRef.current, {
+        center: restPos,
+        zoom: 13,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: false,
+      });
+      gmapRef.current = gmap;
+
+      new gmaps.Marker({
+        position: restPos,
+        map: gmap,
+        title: restaurant.name,
+        label: { text: "R", color: "#FFFFFF", fontWeight: "bold" },
+      });
+
+      gdestMarkerRef.current = new gmaps.Marker({
+        position: destPos,
+        map: gmap,
+        title: userLocation ? "Your Live GPS Location" : destination.city,
+        label: { text: "H", color: "#FFFFFF", fontWeight: "bold" },
+      });
+
+      griderMarkerRef.current = new gmaps.Marker({
+        position: riderPos,
+        map: gmap,
+        title: partner.name,
+        label: { text: "G", color: "#25211F", fontWeight: "bold" },
+      });
+
+      gfullLineRef.current = new gmaps.Polyline({
+        path: [restPos, destPos],
+        geodesic: true,
+        strokeColor: "#F97316",
+        strokeOpacity: 0.45,
+        strokeWeight: 3,
+        map: gmap,
+      });
+
+      gprogLineRef.current = new gmaps.Polyline({
+        path: [restPos, riderPos],
+        geodesic: true,
+        strokeColor: isLivePartner ? "#16A34A" : "#F97316",
+        strokeOpacity: 0.95,
+        strokeWeight: 4,
+        map: gmap,
+      });
+
+      const bounds = new gmaps.LatLngBounds();
+      bounds.extend(restPos);
+      bounds.extend(destPos);
+      bounds.extend(riderPos);
+      gmap.fitBounds(bounds, 48);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [googleMapsKey, mapEngine]);
+
+  useEffect(() => {
+    if (mapEngine !== "google" || !gmapRef.current) return;
+    const riderPos = { lat: partner.lat, lng: partner.lng };
+    const restPos = { lat: restaurant.lat, lng: restaurant.lng };
+    const destPos = {
+      lat: userLocation ? userLocation.lat : destination.lat,
+      lng: userLocation ? userLocation.lng : destination.lng,
+    };
+    griderMarkerRef.current?.setPosition(riderPos);
+    gdestMarkerRef.current?.setPosition(destPos);
+    gfullLineRef.current?.setPath([restPos, destPos]);
+    gprogLineRef.current?.setPath([restPos, riderPos]);
+    gprogLineRef.current?.setOptions({ strokeColor: isLivePartner ? "#16A34A" : "#F97316" });
+  }, [
+    mapEngine,
+    isLivePartner,
+    partner.lat,
+    partner.lng,
+    restaurant.lat,
+    restaurant.lng,
+    destination.lat,
+    destination.lng,
+    userLocation,
+  ]);
+
+  useEffect(() => {
+    if (mapEngine !== "leaflet") return;
     if (!containerRef.current || mapRef.current) return;
 
     const map = L.map(containerRef.current, {
@@ -161,7 +275,7 @@ export function LiveTrackingMap({
     };
     // Initialize map once per mount; coordinates update smoothly below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [mapEngine]);
 
   useEffect(() => {
     const marker = riderMarkerRef.current;
@@ -257,11 +371,22 @@ export function LiveTrackingMap({
   ]);
 
   const handleRecenter = () => {
-    const map = mapRef.current;
-    if (!map) return;
     const nextDest: [number, number] = userLocation
       ? [userLocation.lat, userLocation.lng]
       : [destination.lat, destination.lng];
+    if (mapEngine === "google" && gmapRef.current) {
+      const gmaps = (window as unknown as { google?: { maps?: any } }).google?.maps;
+      if (gmaps) {
+        const bounds = new gmaps.LatLngBounds();
+        bounds.extend({ lat: restaurant.lat, lng: restaurant.lng });
+        bounds.extend({ lat: nextDest[0], lng: nextDest[1] });
+        bounds.extend({ lat: partner.lat, lng: partner.lng });
+        gmapRef.current.fitBounds(bounds, 48);
+        return;
+      }
+    }
+    const map = mapRef.current;
+    if (!map) return;
     const bounds = L.latLngBounds([
       [restaurant.lat, restaurant.lng],
       nextDest,
@@ -274,11 +399,19 @@ export function LiveTrackingMap({
 
   return (
     <div className="relative overflow-hidden rounded-3xl border border-ink-200/80 bg-cream-100 shadow-sm shadow-ink/5">
-      <div
-        ref={containerRef}
-        className="h-[320px] w-full sm:h-[380px]"
-        aria-label={isLivePartner ? "Live GPS delivery tracking map" : "Delivery tracking map"}
-      />
+      {mapEngine === "google" ? (
+        <div
+          ref={gmapsContainerRef}
+          className="h-[320px] w-full sm:h-[380px]"
+          aria-label={isLivePartner ? "Live GPS delivery tracking map" : "Delivery tracking map"}
+        />
+      ) : (
+        <div
+          ref={containerRef}
+          className="h-[320px] w-full sm:h-[380px]"
+          aria-label={isLivePartner ? "Live GPS delivery tracking map" : "Delivery tracking map"}
+        />
+      )}
 
       {/* Legend + live/simulated indicator overlay */}
       <div className="pointer-events-none absolute left-3 top-3 z-[400] flex flex-wrap items-center gap-2">

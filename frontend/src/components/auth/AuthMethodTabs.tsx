@@ -5,6 +5,7 @@ export type AuthMethod = "email" | "phone" | "google";
 interface AuthMethodTabsProps {
   value: AuthMethod;
   onChange: (method: AuthMethod) => void;
+  methods?: AuthMethod[];
 }
 
 function GoogleIcon({ className }: { className?: string }) {
@@ -36,14 +37,19 @@ const TABS: Array<{ id: AuthMethod; label: string }> = [
   { id: "google", label: "Google" },
 ];
 
-export function AuthMethodTabs({ value, onChange }: AuthMethodTabsProps) {
+export function AuthMethodTabs({ value, onChange, methods }: AuthMethodTabsProps) {
+  const visibleTabs = methods
+    ? TABS.filter((t) => methods.includes(t.id))
+    : TABS;
   return (
     <div
       role="tablist"
       aria-label="Authentication method"
-      className="mb-6 grid grid-cols-3 gap-1.5 rounded-2xl border border-ink-200/80 bg-cream p-1"
+      className={`mb-6 grid gap-1.5 rounded-2xl border border-ink-200/80 bg-cream p-1 ${
+        visibleTabs.length === 2 ? "grid-cols-2" : "grid-cols-3"
+      }`}
     >
-      {TABS.map((tab) => {
+      {visibleTabs.map((tab) => {
         const active = value === tab.id;
         return (
           <button

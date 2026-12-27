@@ -119,12 +119,18 @@ class EvalTokenResponse(BaseModel):
 
 class ProfileUpdateRequest(BaseModel):
     full_name: str | None = Field(default=None, min_length=1, max_length=120)
+    email: EmailStr | None = None
     diet: str | None = None
     allergens: list[str] | None = None
     city: str | None = None
     budget: float | int | None = None
     clear_budget: bool = False
     delivery_address: str | None = Field(default=None, max_length=500)
+
+    @field_validator("email", mode="after")
+    @classmethod
+    def _lower_profile_email(cls, value: EmailStr | None) -> str | None:
+        return None if value is None else str(value).strip().lower()
 
     @field_validator("diet")
     @classmethod

@@ -223,7 +223,9 @@ export function PhoneOtpForm({
               </div>
             </div>
             <p className="mt-1.5 text-[11px] text-ink-500">
-              We&apos;ll send a 6-digit one-time verification code via SMS.
+              {purpose === "login"
+                ? "New or existing +91 number — we'll sign you in or create your account after OTP verification."
+                : "We'll send a 6-digit one-time verification code via SMS."}
             </p>
           </div>
 

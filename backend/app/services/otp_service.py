@@ -113,15 +113,22 @@ def create_and_send_otp(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
         )
 
-    otp_code = f"{secrets.randbelow(1_000_000):06d}"
+    is_verify = bool(getattr(sms_provider, "is_verify_service", False))
     salt = secrets.token_hex(16)
-    otp_hash = _hash_otp(otp_code, salt, settings.effective_otp_pepper)
     expires_at = now + timedelta(seconds=settings.otp_expiry_seconds)
     resend_available_at = now + timedelta(seconds=settings.otp_resend_cooldown_seconds)
     expiry_minutes = max(1, settings.otp_expiry_seconds // 60)
 
-    # Send SMS first; only persist challenge if delivery succeeds
-    sms_provider.send_otp(phone, otp_code, expiry_minutes)
+    if is_verify:
+        # Delegate OTP generation and SMS delivery to Twilio Verify API
+        sms_provider.send_otp(phone, "", expiry_minutes)
+        otp_code = ""
+        otp_hash = _hash_otp("twilio_verify", salt, settings.effective_otp_pepper)
+    else:
+        otp_code = f"{secrets.randbelow(1_000_000):06d}"
+        otp_hash = _hash_otp(otp_code, salt, settings.effective_otp_pepper)
+        # Send SMS first; only persist challenge if delivery succeeds
+        sms_provider.send_otp(phone, otp_code, expiry_minutes)
 
     challenge = OtpChallenge(
         phone_number=phone,
@@ -157,6 +164,7 @@ def verify_and_consume_otp(
     raw_phone: str,
     otp_code: str,
     purpose: str,
+    sms_provider: SmsProvider | None = None,
 ) -> str:
     """Verify submitted OTP against the latest unconsumed challenge and consume it atomically.
 
@@ -212,23 +220,43 @@ def verify_and_consume_otp(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
         )
 
-    expected_hash = _hash_otp(cleaned_otp, challenge.salt, settings.effective_otp_pepper)
-    if not hmac.compare_digest(expected_hash, challenge.otp_hash):
-        challenge.attempts += 1
-        if challenge.attempts >= settings.otp_max_attempts:
-            challenge.consumed_at = now
-        db.commit()
-        remaining = max(0, settings.otp_max_attempts - challenge.attempts)
-        raise AppError(
-            code="INVALID_OTP",
-            message=(
-                f"Incorrect verification code. {remaining} attempt(s) remaining."
-                if remaining > 0
-                else "Incorrect code. Maximum attempts reached; please request a new OTP."
-            ),
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            details={"attempts_remaining": remaining},
-        )
+    is_verify = bool(sms_provider is not None and getattr(sms_provider, "is_verify_service", False))
+    if is_verify:
+        approved = bool(sms_provider.check_otp(phone, cleaned_otp))  # type: ignore[union-attr]
+        if not approved:
+            challenge.attempts += 1
+            if challenge.attempts >= settings.otp_max_attempts:
+                challenge.consumed_at = now
+            db.commit()
+            remaining = max(0, settings.otp_max_attempts - challenge.attempts)
+            raise AppError(
+                code="INVALID_OTP",
+                message=(
+                    f"Incorrect verification code. {remaining} attempt(s) remaining."
+                    if remaining > 0
+                    else "Incorrect code. Maximum attempts reached; please request a new OTP."
+                ),
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                details={"attempts_remaining": remaining},
+            )
+    else:
+        expected_hash = _hash_otp(cleaned_otp, challenge.salt, settings.effective_otp_pepper)
+        if not hmac.compare_digest(expected_hash, challenge.otp_hash):
+            challenge.attempts += 1
+            if challenge.attempts >= settings.otp_max_attempts:
+                challenge.consumed_at = now
+            db.commit()
+            remaining = max(0, settings.otp_max_attempts - challenge.attempts)
+            raise AppError(
+                code="INVALID_OTP",
+                message=(
+                    f"Incorrect verification code. {remaining} attempt(s) remaining."
+                    if remaining > 0
+                    else "Incorrect code. Maximum attempts reached; please request a new OTP."
+                ),
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                details={"attempts_remaining": remaining},
+            )
 
     # Atomically mark consumed so OTP cannot be replayed
     challenge.consumed_at = now

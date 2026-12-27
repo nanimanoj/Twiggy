@@ -98,6 +98,7 @@ export interface LoginPayload {
 
 export interface ProfileUpdatePayload {
   full_name?: string;
+  email?: string;
   diet?: DietType;
   allergens?: string[];
   city?: string;

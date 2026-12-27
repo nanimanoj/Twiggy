@@ -2,9 +2,13 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   ChevronRight,
   CreditCard,
+  Home,
+  LocateFixed,
   LogOut,
   MapPin,
   Package,
+  Plus,
+  Search,
   ShieldAlert,
   ShieldCheck,
   ShoppingBag,
@@ -14,6 +18,7 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
+import { DeliveryAddressMapPicker } from "../components/cart/DeliveryAddressMapPicker";
 import { Badge } from "../components/common/Badge";
 import { Button } from "../components/common/Button";
 import { useAuth } from "../contexts/AuthContext";
@@ -85,16 +90,22 @@ export function ProfilePage() {
   const [isLoadingMeta, setIsLoadingMeta] = useState(true);
 
   const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [gender, setGender] = useState("prefer_not_to_say");
   const [city, setCity] = useState<string>("Bengaluru");
   const [diet, setDiet] = useState<DietChoice>("both");
   const [allergens, setAllergens] = useState<string[]>([]);
   const [budget, setBudget] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [addressSearch, setAddressSearch] = useState("");
+  const [showAddressPicker, setShowAddressPicker] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (!user) return;
     setFullName(user.full_name);
+    setEmail(user.email);
+    setGender(localStorage.getItem(`twiggy_gender_${user.id}`) || "prefer_not_to_say");
     setCity(user.profile.city);
     setDiet(resolveDietChoice(user.id, user.profile.diet));
     setAllergens(user.profile.allergens);
@@ -160,8 +171,11 @@ export function ProfilePage() {
     setIsSaving(true);
     try {
       localStorage.setItem(getDietStorageKey(user.id), diet);
+      localStorage.setItem(`twiggy_gender_${user.id}`, gender);
+      const trimmedEmail = email.trim().toLowerCase();
       await updateProfile({
         full_name: fullName.trim(),
+        ...(trimmedEmail && trimmedEmail !== user.email ? { email: trimmedEmail } : {}),
         city,
         diet: selectedOption.backendDiet,
         allergens,
@@ -454,39 +468,143 @@ export function ProfilePage() {
           ) : null}
 
           {activeTab === "addresses" ? (
-            <section className="rounded-3xl border border-ink-200/80 bg-white p-6 shadow-sm shadow-ink/5">
-              <div className="mb-5">
-                <h2 className="text-lg font-extrabold text-ink">Saved Delivery Address</h2>
-                <p className="text-xs text-ink-500">
-                  Used by default during checkout and Genie AI ordering
-                </p>
+            <section className="space-y-4 rounded-3xl border border-ink-200/80 bg-slate-50/80 p-5 shadow-sm shadow-ink/5 sm:p-6">
+              <div>
+                <h2 className="text-xl font-extrabold tracking-tight text-slate-900">
+                  Select a location
+                </h2>
               </div>
 
-              <div className="rounded-2xl border border-brand-200 bg-brand-50/50 p-5">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-start gap-3">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500 text-white">
-                      <MapPin className="h-5 w-5" />
+              {/* Search bar matching reference */}
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-4 top-3.5 h-4 w-4 text-emerald-700" />
+                <input
+                  type="text"
+                  value={addressSearch}
+                  onChange={(e) => setAddressSearch(e.target.value)}
+                  onKeyDown={async (e) => {
+                    if (e.key === "Enter" && addressSearch.trim()) {
+                      e.preventDefault();
+                      const next = addressSearch.trim();
+                      setDeliveryAddress(next);
+                      try {
+                        await updateProfile({ delivery_address: next });
+                        pushToast("success", "Delivery address updated.");
+                      } catch (err) {
+                        pushToast(
+                          "error",
+                          err instanceof ApiError ? err.message : "Could not save address."
+                        );
+                      }
+                    }
+                  }}
+                  placeholder="Search for area, street name..."
+                  className="w-full rounded-2xl border border-slate-200 bg-white py-3 pl-11 pr-4 text-sm text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+                />
+              </div>
+
+              {/* Primary action rows: Use current location + Add Address */}
+              <div className="divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+                <button
+                  type="button"
+                  onClick={() => setShowAddressPicker(true)}
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-emerald-50/50"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+                      <LocateFixed className="h-4.5 w-4.5" />
                     </span>
-                    <div>
-                      <p className="text-sm font-extrabold text-ink">Home • Default</p>
-                      <p className="mt-1 text-sm text-ink-700">
-                        {user.profile.delivery_address ||
-                          "No street address saved yet. Add your apartment, street, and landmark below."}
-                      </p>
-                      <p className="mt-1 text-xs font-medium text-ink-500">
-                        City: {user.profile.city}
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-emerald-700">Use current location</p>
+                      <p className="truncate text-xs text-slate-500">
+                        {user.profile.delivery_address || "Tap to select your GPS location"}
                       </p>
                     </div>
                   </div>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setActiveTab("preferences")}
-                  >
-                    Edit
-                  </Button>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("preferences")}
+                  className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-emerald-50/50"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-emerald-700">
+                      <Plus className="h-4.5 w-4.5" />
+                    </span>
+                    <p className="text-sm font-bold text-emerald-700">Add Address</p>
+                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-slate-400" />
+                </button>
+              </div>
+
+              {showAddressPicker ? (
+                <div className="rounded-2xl border border-emerald-200 bg-white p-4 shadow-sm">
+                  <DeliveryAddressMapPicker
+                    city={user.profile.city}
+                    autoDetect
+                    onSelectAddress={async ({ address }) => {
+                      setDeliveryAddress(address);
+                      try {
+                        await updateProfile({ delivery_address: address });
+                        pushToast("success", "Delivery address saved from your location.");
+                      } catch (err) {
+                        pushToast(
+                          "error",
+                          err instanceof ApiError ? err.message : "Could not save address."
+                        );
+                      }
+                    }}
+                  />
                 </div>
+              ) : null}
+
+              {/* Saved Addresses list */}
+              <div className="space-y-2.5 pt-1">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-slate-500">
+                  Saved Addresses
+                </p>
+
+                {user.profile.delivery_address ? (
+                  <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm">
+                    <div className="flex items-start gap-3">
+                      <div className="flex flex-col items-center gap-1 pt-0.5 text-slate-500">
+                        <Home className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="text-sm font-extrabold text-slate-900">Home</p>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab("preferences")}
+                            className="text-xs font-bold text-emerald-700 hover:underline"
+                          >
+                            Edit
+                          </button>
+                        </div>
+                        <p className="mt-1 text-sm leading-relaxed text-slate-700">
+                          {user.profile.delivery_address}
+                        </p>
+                        {user.phone_number ? (
+                          <p className="mt-1 text-xs text-slate-500">
+                            Phone number: {user.phone_number}
+                          </p>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-center">
+                    <MapPin className="mx-auto h-6 w-6 text-slate-400" />
+                    <p className="mt-2 text-sm font-semibold text-slate-800">
+                      No location selected yet
+                    </p>
+                    <p className="mt-0.5 text-xs text-slate-500">
+                      Tap &ldquo;Use current location&rdquo; or &ldquo;Add Address&rdquo; above to choose your delivery location.
+                    </p>
+                  </div>
+                )}
               </div>
             </section>
           ) : null}
@@ -574,6 +692,43 @@ export function ProfilePage() {
                       onChange={(e) => setFullName(e.target.value)}
                       className="w-full rounded-xl border border-ink-300 px-3.5 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
                     />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="prof-email"
+                      className="mb-1 block text-xs font-semibold text-ink-700"
+                    >
+                      Email Address
+                    </label>
+                    <input
+                      id="prof-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@example.com"
+                      className="w-full rounded-xl border border-ink-300 px-3.5 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="prof-gender"
+                      className="mb-1 block text-xs font-semibold text-ink-700"
+                    >
+                      Gender
+                    </label>
+                    <select
+                      id="prof-gender"
+                      value={gender}
+                      onChange={(e) => setGender(e.target.value)}
+                      className="w-full rounded-xl border border-ink-300 bg-white px-3.5 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                    >
+                      <option value="prefer_not_to_say">Prefer not to say</option>
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                      <option value="non_binary">Non-binary</option>
+                      <option value="other">Other</option>
+                    </select>
                   </div>
                   <div>
                     <label
@@ -684,6 +839,13 @@ export function ProfilePage() {
                       onChange={(e) => setDeliveryAddress(e.target.value)}
                       placeholder="Apartment, street, area"
                       className="w-full rounded-xl border border-ink-300 px-3.5 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                    />
+                    <DeliveryAddressMapPicker
+                      city={city}
+                      onSelectAddress={({ address }) => {
+                        setDeliveryAddress(address);
+                        pushToast("success", "Address updated from map. Click Save Preferences to persist.");
+                      }}
                     />
                   </div>
                 </div>

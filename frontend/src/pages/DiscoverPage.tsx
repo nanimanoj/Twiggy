@@ -189,10 +189,24 @@ export function DiscoverPage() {
           {/* Top greeting + active safety pills */}
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600">
-                <MapPin className="h-3.5 w-3.5" />
-                Delivering to {city}
-              </p>
+              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600">
+                <MapPin className="h-3.5 w-3.5 shrink-0" />
+                <label htmlFor="discover-city-select" className="sr-only">
+                  Select delivery city
+                </label>
+                <select
+                  id="discover-city-select"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  className="cursor-pointer rounded-full border border-brand-200 bg-brand-50/70 px-2.5 py-0.5 text-xs font-bold text-brand-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                >
+                  {SUPPORTED_CITIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
               <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
                 What would you like to eat today?
               </h1>
