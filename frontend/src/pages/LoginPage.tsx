@@ -108,7 +108,7 @@ export function LoginPage() {
       {/* Subtle decorative top-left orange accent blob */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-20 -top-20 z-10 h-56 w-56 rounded-full bg-[#F97316]/25 blur-2xl"
+        className="pointer-events-none absolute -left-20 -top-20 z-10 h-56 w-56 rounded-full bg-[#FACC15]/35 blur-2xl"
       />
 
       {/* Left Panel — Original Food Photo + Twiggy Genie Branding & Headline */}
@@ -129,7 +129,7 @@ export function LoginPage() {
               <TwiggyGenieLogo size="lg" />
               <div className="leading-[0.95]">
                 <p className="text-3xl font-extrabold tracking-tight text-white">Twiggy</p>
-                <p className="text-3xl font-extrabold tracking-tight text-[#F97316]">Genie</p>
+                <p className="text-3xl font-extrabold tracking-tight text-[#FACC15]">Genie</p>
               </div>
             </Link>
             <p className="max-w-xs text-sm font-semibold text-white/95">
@@ -143,7 +143,7 @@ export function LoginPage() {
               <br />
               Great Mood.
               <br />
-              <span className="italic text-[#F97316]">Every Time.</span>
+              <span className="italic text-[#FACC15]">Every Time.</span>
             </h2>
           </div>
         </div>
@@ -156,7 +156,7 @@ export function LoginPage() {
           <svg
             aria-hidden="true"
             viewBox="0 0 48 48"
-            className="pointer-events-none absolute right-6 top-6 h-10 w-10 text-[#F97316]"
+            className="pointer-events-none absolute right-6 top-6 h-10 w-10 text-[#FACC15]"
             fill="none"
           >
             <path d="M14 26L22 8" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" />
@@ -167,7 +167,7 @@ export function LoginPage() {
           {/* Soft bottom cream accent wave (no bike/scooter icon) */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#F97316]/8 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#FACC15]/15 to-transparent"
           />
 
           <div className="relative z-10">
@@ -207,7 +207,7 @@ export function LoginPage() {
                       setMode("google");
                       setError(null);
                     }}
-                    className="flex w-full items-center justify-center gap-2.5 rounded-full border border-[#25211F]/15 bg-white px-4 py-3 text-sm font-semibold text-[#25211F] transition hover:border-[#F97316]/40 hover:bg-[#FFFBF7]"
+                    className="flex w-full items-center justify-center gap-2.5 rounded-full border border-[#25211F]/15 bg-white px-4 py-3 text-sm font-semibold text-[#25211F] transition hover:border-[#EAB308] hover:bg-[#FEFCE8]"
                   >
                     <GoogleIcon className="h-4 w-4" />
                     Continue with Google
@@ -219,7 +219,7 @@ export function LoginPage() {
                       setMode("email");
                       setError(null);
                     }}
-                    className="flex w-full items-center justify-center gap-2.5 rounded-full border border-[#25211F]/15 bg-white px-4 py-3 text-sm font-semibold text-[#25211F] transition hover:border-[#F97316]/40 hover:bg-[#FFFBF7]"
+                    className="flex w-full items-center justify-center gap-2.5 rounded-full border border-[#25211F]/15 bg-white px-4 py-3 text-sm font-semibold text-[#25211F] transition hover:border-[#EAB308] hover:bg-[#FEFCE8]"
                   >
                     <Mail className="h-4 w-4 text-[#25211F]/70" />
                     Continue with Email
@@ -234,7 +234,7 @@ export function LoginPage() {
                     setMode("phone");
                     setError(null);
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#25211F]/65 transition hover:text-[#F97316]"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#25211F]/65 transition hover:text-[#CA8A04]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   Back to mobile login
@@ -254,7 +254,7 @@ export function LoginPage() {
                     setMode("phone");
                     setError(null);
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#25211F]/65 transition hover:text-[#F97316]"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#25211F]/65 transition hover:text-[#CA8A04]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   Back to mobile login
@@ -297,7 +297,7 @@ export function LoginPage() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@example.com"
-                        className="w-full rounded-xl border border-[#25211F]/15 bg-[#FFFBF7] py-2.5 pl-10 pr-3.5 text-sm text-[#25211F] transition focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20"
+                        className="w-full rounded-xl border border-[#25211F]/15 bg-[#FFFBF7] py-2.5 pl-10 pr-3.5 text-sm text-[#25211F] transition focus:border-[#EAB308] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FACC15]/40"
                       />
                     </div>
                   </div>
@@ -318,7 +318,7 @@ export function LoginPage() {
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         placeholder="••••••••"
-                        className="w-full rounded-xl border border-[#25211F]/15 bg-[#FFFBF7] py-2.5 pl-10 pr-10 text-sm text-[#25211F] transition focus:border-[#F97316] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#F97316]/20"
+                        className="w-full rounded-xl border border-[#25211F]/15 bg-[#FFFBF7] py-2.5 pl-10 pr-10 text-sm text-[#25211F] transition focus:border-[#EAB308] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#FACC15]/40"
                       />
                       <button
                         type="button"
@@ -334,7 +334,7 @@ export function LoginPage() {
                   <Button
                     type="submit"
                     size="lg"
-                    className="mt-2 w-full rounded-full bg-[#F97316] py-3 text-base font-bold text-white shadow-md shadow-[#F97316]/25 transition hover:bg-[#EA580C]"
+                    className="mt-2 w-full rounded-full bg-[#FACC15] py-3 text-base font-bold text-[#25211F] shadow-md shadow-[#EAB308]/25 transition hover:bg-[#EAB308]"
                     disabled={isSubmitting}
                   >
                     {isSubmitting ? "Signing in..." : "Sign In"}
@@ -347,7 +347,7 @@ export function LoginPage() {
               New to Twiggy Genie?{" "}
               <Link
                 to="/register"
-                className="font-bold text-[#F97316] transition hover:text-[#EA580C] hover:underline"
+                className="font-bold text-[#CA8A04] transition hover:text-[#A16207] hover:underline"
               >
                 Create an account
               </Link>

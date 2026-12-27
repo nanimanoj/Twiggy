@@ -234,7 +234,7 @@ export function PhoneOtpForm({
           <Button
             type="submit"
             size="lg"
-            className="w-full rounded-xl bg-[#F97316] py-3 text-base font-bold text-white shadow-md shadow-[#F97316]/25 transition hover:bg-[#EA580C]"
+            className="w-full rounded-full bg-[#FACC15] py-3 text-base font-bold text-[#25211F] shadow-md shadow-[#EAB308]/25 transition hover:bg-[#EAB308]"
             disabled={isBusy || digits.length !== 10}
           >
             {isBusy ? "Sending OTP..." : submitLabel || "Send OTP"}
