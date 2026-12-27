@@ -45,7 +45,7 @@ interface LocalChatBubble {
 
 const SUGGESTED_PROMPTS = [
   "Order something spicy under ₹300",
-  "Mujhe ₹300 ke andar veg food chahiye, no peanuts",
+  "Veg food under ₹300, no peanuts",
   "Show Jain options near me",
   "Track my latest order",
 ];
@@ -402,7 +402,7 @@ export function ChatPage() {
                 Tell Genie what you’re craving
               </p>
               <p className="mt-1 max-w-sm text-xs text-ink-500">
-                Order in English, Hindi, or Hinglish using text or voice commands.
+                Order using natural text or voice commands.
               </p>
               <div className="mt-5 flex max-w-md flex-wrap justify-center gap-2">
                 {SUGGESTED_PROMPTS.map((prompt) => (

@@ -46,7 +46,7 @@ function getSpeechRecognitionCtor(): (new () => BrowserSpeechRecognition) | null
 }
 
 const QUICK_PROMPTS = [
-  "Mujhe ₹250 ke andar veg dinner chahiye",
+  "Find me a veg dinner under ₹250",
   "Find me a Jain-friendly dish",
   "Show my cart",
   "Track my latest order",
@@ -308,7 +308,7 @@ export function GenieChatbotWidget({
                   Namaste! I&apos;m Twiggy Genie.
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                  Tell me what you&apos;re craving in English or Hinglish. I respect your diet,
+                  Tell me what you&apos;re craving. I respect your diet,
                   allergens, and budget using real MCP tools.
                 </p>
               </div>
