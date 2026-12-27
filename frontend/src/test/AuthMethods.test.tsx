@@ -35,16 +35,14 @@ describe("LoginPage multi-method authentication", () => {
       </MemoryRouter>
     );
 
-    await user.click(screen.getByRole("tab", { name: /Mobile OTP/i }));
-
     expect(await screen.findByText(/SMS OTP requires Twilio configuration/i)).toBeInTheDocument();
     expect(screen.getByText("+91")).toBeInTheDocument();
     const phoneInput = screen.getByLabelText(/Mobile Number/i);
     expect(phoneInput).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /^Continue$/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Continue →/i })).toBeDisabled();
 
     await user.type(phoneInput, "9876543210");
-    expect(screen.getByRole("button", { name: /^Continue$/i })).toBeEnabled();
+    expect(screen.getByRole("button", { name: /Continue →/i })).toBeEnabled();
   });
 
   it("shows Google Sign-In tab with honest unconfigured notice when client ID is absent", async () => {
@@ -70,7 +68,7 @@ describe("LoginPage multi-method authentication", () => {
       </MemoryRouter>
     );
 
-    await user.click(screen.getByRole("tab", { name: /Google/i }));
+    await user.click(screen.getByRole("button", { name: /Continue with Google/i }));
 
     expect(await screen.findByText(/Google OAuth Client ID not configured/i)).toBeInTheDocument();
   });

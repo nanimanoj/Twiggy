@@ -67,9 +67,9 @@ describe("LoginPage", () => {
     );
 
     expect(screen.getByText("Your cravings. Your rules. Your Genie.")).toBeInTheDocument();
-    expect(screen.getByText("Login or create an account")).toBeInTheDocument();
+    expect(screen.getByText("Welcome Back!")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("tab", { name: /Email/i }));
+    await user.click(screen.getByRole("button", { name: /Continue with Email/i }));
 
     const passwordInput = screen.getByLabelText(/^Password$/i);
     expect(passwordInput).toHaveAttribute("type", "password");
@@ -128,7 +128,7 @@ describe("LoginPage", () => {
       </MemoryRouter>
     );
 
-    await user.click(screen.getByRole("tab", { name: /Email/i }));
+    await user.click(screen.getByRole("button", { name: /Continue with Email/i }));
     await user.type(screen.getByLabelText(/^Email$/i), "wrong@example.com");
     await user.type(screen.getByLabelText(/^Password$/i), "WrongPassword");
     await user.click(screen.getByRole("button", { name: /^Sign In$/i }));
