@@ -54,8 +54,8 @@ def _configure_test_keys(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def _clear_keys(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("PAYMENT_MODE", "razorpay")
-    monkeypatch.delenv("RAZORPAY_KEY_ID", raising=False)
-    monkeypatch.delenv("RAZORPAY_KEY_SECRET", raising=False)
+    monkeypatch.setenv("RAZORPAY_KEY_ID", "")
+    monkeypatch.setenv("RAZORPAY_KEY_SECRET", "")
     get_settings.cache_clear()
 
 

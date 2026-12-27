@@ -37,7 +37,9 @@ class RazorpayGatewayProtocol(Protocol):
 
 
 class OfficialRazorpayGateway:
-    """Thin adapter around the official `razorpay` Python SDK."""
+    """Direct httpx adapter for Razorpay REST API (avoids legacy SDK/pkg_resources issues on Python 3.14)."""
+
+    _BASE_URL = "https://api.razorpay.com/v1"
 
     def __init__(self, key_id: str, key_secret: str) -> None:
         if not key_id or not key_secret:
@@ -46,9 +48,8 @@ class OfficialRazorpayGateway:
                 message="Razorpay Test Mode keys are not configured. Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env.",
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             )
-        import razorpay
-
-        self._client = razorpay.Client(auth=(key_id, key_secret))
+        self._key_id = key_id
+        self._key_secret = key_secret
 
     def create_order(
         self,
@@ -58,17 +59,56 @@ class OfficialRazorpayGateway:
         receipt: str,
         notes: dict[str, str],
     ) -> dict[str, Any]:
-        return self._client.order.create(
-            {
+        import httpx
+
+        resp = httpx.post(
+            f"{self._BASE_URL}/orders",
+            auth=(self._key_id, self._key_secret),
+            json={
                 "amount": amount_paise,
                 "currency": currency,
                 "receipt": receipt[:40],
                 "notes": notes,
-            }
+            },
+            timeout=15.0,
         )
+        if resp.status_code not in (200, 201):
+            err_desc = "Razorpay rejected order creation."
+            try:
+                err_json = resp.json()
+                err_desc = str(err_json.get("error", {}).get("description") or err_desc)
+            except Exception:
+                pass
+            raise AppError(
+                code="PAYMENT_GATEWAY_ERROR",
+                message=err_desc,
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                details={"provider_status": resp.status_code},
+            )
+        return resp.json()
 
     def fetch_payment(self, razorpay_payment_id: str) -> dict[str, Any]:
-        return self._client.payment.fetch(razorpay_payment_id)
+        import httpx
+
+        resp = httpx.get(
+            f"{self._BASE_URL}/payments/{razorpay_payment_id}",
+            auth=(self._key_id, self._key_secret),
+            timeout=15.0,
+        )
+        if resp.status_code != 200:
+            err_desc = "Could not verify payment status with Razorpay."
+            try:
+                err_json = resp.json()
+                err_desc = str(err_json.get("error", {}).get("description") or err_desc)
+            except Exception:
+                pass
+            raise AppError(
+                code="PAYMENT_GATEWAY_ERROR",
+                message=err_desc,
+                status_code=status.HTTP_502_BAD_GATEWAY,
+                details={"provider_status": resp.status_code},
+            )
+        return resp.json()
 
 
 class DemoPaymentGateway:
