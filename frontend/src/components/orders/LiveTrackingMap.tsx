@@ -94,6 +94,8 @@ export function LiveTrackingMap({
       const gmap = new gmaps.Map(gmapsContainerRef.current, {
         center: restPos,
         zoom: 13,
+        zoomControl: true,
+        gestureHandling: "greedy",
         mapTypeControl: false,
         streetViewControl: false,
         fullscreenControl: false,
@@ -182,7 +184,7 @@ export function LiveTrackingMap({
 
     const map = L.map(containerRef.current, {
       zoomControl: true,
-      scrollWheelZoom: false,
+      scrollWheelZoom: true,
       attributionControl: true,
     });
     mapRef.current = map;

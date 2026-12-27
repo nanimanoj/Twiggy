@@ -270,6 +270,8 @@ export function DeliveryAddressMapPicker({
       const gmap = new gmaps.Map(gmapsContainerRef.current, {
         center,
         zoom: coords ? 16 : 12,
+        zoomControl: true,
+        gestureHandling: "greedy",
         mapTypeControl: false,
         streetViewControl: false,
         fullscreenControl: false,
@@ -323,6 +325,7 @@ export function DeliveryAddressMapPicker({
       center: initial,
       zoom: coords ? 16 : 12,
       zoomControl: true,
+      scrollWheelZoom: true,
     });
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
