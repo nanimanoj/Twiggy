@@ -37,7 +37,7 @@ export function RegisterPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (method === "email" || authConfig !== null) return;
+    if (authConfig !== null) return;
     let active = true;
     fetchAuthConfig()
       .then((cfg) => {
@@ -57,7 +57,7 @@ export function RegisterPage() {
     return () => {
       active = false;
     };
-  }, [method, authConfig, fetchAuthConfig]);
+  }, [authConfig, fetchAuthConfig]);
 
   const handleAuthSuccess = useCallback(() => {
     navigate("/", { replace: true });

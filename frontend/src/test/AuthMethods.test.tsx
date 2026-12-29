@@ -72,4 +72,24 @@ describe("LoginPage multi-method authentication", () => {
 
     expect(await screen.findByText(/Google OAuth Client ID not configured/i)).toBeInTheDocument();
   });
+
+  it("shows loading state instead of unconfigured notice while auth config is pending", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(globalThis, "fetch").mockImplementation(() => new Promise(() => {}));
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <LoginPage />
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    await user.click(screen.getByRole("button", { name: /Continue with Google/i }));
+
+    expect(
+      screen.getByText(/Loading Google Sign-In|Checking Google Sign-In availability/i)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Google OAuth Client ID not configured/i)).not.toBeInTheDocument();
+  });
 });

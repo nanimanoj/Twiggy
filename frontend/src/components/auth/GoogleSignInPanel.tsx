@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, Info, ShieldCheck } from "lucide-react";
+import { AlertCircle, Info, Loader2, ShieldCheck } from "lucide-react";
 
 import { useAuth } from "../../contexts/AuthContext";
 import { ApiError } from "../../lib/apiClient";
@@ -53,12 +53,15 @@ export function GoogleSignInPanel({
   const buttonContainerRef = useRef<HTMLDivElement | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isVerifying, setIsVerifying] = useState(false);
+  const [isSdkReady, setIsSdkReady] = useState(() => Boolean(window.google?.accounts?.id));
 
   const effectiveClientId =
     googleClientId || (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) || "";
+  const isConfigLoading = googleEnabled === null && !effectiveClientId;
+  const canRenderButton = Boolean(effectiveClientId) && googleEnabled !== false;
 
   useEffect(() => {
-    if (!googleEnabled || !effectiveClientId || !buttonContainerRef.current) return;
+    if (!canRenderButton || !buttonContainerRef.current) return;
 
     const initButton = () => {
       const idApi = window.google?.accounts?.id;
@@ -100,6 +103,11 @@ export function GoogleSignInPanel({
         text: mode === "register" ? "signup_with" : "signin_with",
         width: 320,
       });
+      setIsSdkReady(true);
+    };
+
+    const handleScriptError = () => {
+      setError("Could not load Google Identity Services. Please check your connection.");
     };
 
     if (window.google?.accounts?.id) {
@@ -110,7 +118,11 @@ export function GoogleSignInPanel({
     const existing = document.getElementById(GSI_SCRIPT_ID) as HTMLScriptElement | null;
     if (existing) {
       existing.addEventListener("load", initButton, { once: true });
-      return;
+      existing.addEventListener("error", handleScriptError, { once: true });
+      return () => {
+        existing.removeEventListener("load", initButton);
+        existing.removeEventListener("error", handleScriptError);
+      };
     }
 
     const script = document.createElement("script");
@@ -119,11 +131,9 @@ export function GoogleSignInPanel({
     script.async = true;
     script.defer = true;
     script.onload = initButton;
-    script.onerror = () => {
-      setError("Could not load Google Identity Services. Please check your connection.");
-    };
+    script.onerror = handleScriptError;
     document.head.appendChild(script);
-  }, [googleEnabled, effectiveClientId, mode, onSuccess, registrationProfile, signInWithGoogle]);
+  }, [canRenderButton, effectiveClientId, mode, onSuccess, registrationProfile, signInWithGoogle]);
 
   return (
     <div className="space-y-4">
@@ -157,12 +167,34 @@ export function GoogleSignInPanel({
           cryptographically on the backend — we never trust client-side profile data.
         </p>
 
-        {googleEnabled && effectiveClientId ? (
+        {canRenderButton ? (
           <div className="mt-5 flex flex-col items-center gap-2">
-            <div ref={buttonContainerRef} className="min-h-[44px]" />
+            {!isSdkReady && !error ? (
+              <div
+                role="status"
+                className="flex h-[44px] w-[320px] max-w-full items-center justify-center gap-2 rounded-full border border-ink-200 bg-white text-xs font-medium text-ink-600"
+              >
+                <Loader2 className="h-4 w-4 animate-spin text-brand-500" />
+                Loading Google Sign-In...
+              </div>
+            ) : null}
+            <div
+              ref={buttonContainerRef}
+              className={
+                isSdkReady ? "min-h-[44px]" : "pointer-events-none h-0 overflow-hidden opacity-0"
+              }
+            />
             {isVerifying ? (
               <p className="text-xs font-semibold text-brand-600">Verifying Google ID token...</p>
             ) : null}
+          </div>
+        ) : isConfigLoading ? (
+          <div
+            role="status"
+            className="mt-5 flex items-center justify-center gap-2 rounded-2xl border border-ink-200/80 bg-white px-4 py-3 text-xs font-medium text-ink-600"
+          >
+            <Loader2 className="h-4 w-4 animate-spin text-brand-500" />
+            Checking Google Sign-In availability...
           </div>
         ) : (
           <div
