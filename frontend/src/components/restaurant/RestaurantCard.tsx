@@ -24,17 +24,17 @@ export function RestaurantCard({ restaurant }: { restaurant: Restaurant }) {
   return (
     <Link
       to={`/restaurants/${encodeURIComponent(restaurant.id)}`}
-      className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-ink-200/80 bg-white shadow-sm shadow-ink/5 transition-all duration-300 hover:-translate-y-1 hover:border-brand-300 hover:shadow-xl hover:shadow-ink/10"
+      className="group flex flex-col justify-between overflow-hidden rounded-3xl border border-ink-200/80 bg-white shadow-sm shadow-ink/5 transition-all duration-300 hover:-translate-y-1 hover:border-brand-300/90 hover:shadow-xl hover:shadow-ink/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
     >
       <div>
         {/* Large realistic food photography header */}
-        <div className="relative h-44 w-full overflow-hidden bg-cream-200">
+        <div className="relative aspect-[16/10] w-full overflow-hidden bg-cream-200">
           {heroImg ? (
             <img
               src={heroImg}
               alt={`${restaurant.name} — ${restaurant.cuisine}`}
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-50 to-magic-soft text-brand-500">
@@ -45,17 +45,18 @@ export function RestaurantCard({ restaurant }: { restaurant: Restaurant }) {
           {/* Subtle dark gradient scrim for crisp badge readability */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/15 to-transparent"
+            className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-ink/5"
           />
 
           {/* Top-left cuisine tag & top-right open/closed pill */}
           <div className="absolute left-3 right-3 top-3 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink shadow-sm backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-ink shadow-sm backdrop-blur-sm">
               <Utensils className="h-3 w-3 text-brand-500" />
               {restaurant.cuisine}
             </span>
             {restaurant.is_open ? (
-              <span className="rounded-full bg-emerald-600/95 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/95 px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-200" aria-hidden="true" />
                 Open
               </span>
             ) : (
@@ -87,8 +88,8 @@ export function RestaurantCard({ restaurant }: { restaurant: Restaurant }) {
         </div>
 
         {/* Body */}
-        <div className="p-4 pb-2">
-          <h3 className="truncate text-base font-extrabold text-ink group-hover:text-brand-600">
+        <div className="p-4 pb-2.5">
+          <h3 className="truncate text-[15px] font-extrabold tracking-tight text-ink transition-colors group-hover:text-brand-600">
             {restaurant.name}
           </h3>
           <p className="mt-0.5 text-xs font-medium text-ink-500">
@@ -102,7 +103,7 @@ export function RestaurantCard({ restaurant }: { restaurant: Restaurant }) {
       </div>
 
       {/* Footer */}
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-ink-100 px-4 py-3">
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-2 border-t border-ink-100/90 px-4 py-3">
         <div className="flex items-center gap-1.5">
           {restaurant.has_suspicious_text ? (
             <Badge variant="warning">
@@ -114,7 +115,7 @@ export function RestaurantCard({ restaurant }: { restaurant: Restaurant }) {
           )}
         </div>
         {typeof restaurant.matching_safe_dishes_count === "number" ? (
-          <span className="rounded-full bg-magic-soft px-2.5 py-0.5 text-xs font-bold text-ink tabular-nums">
+          <span className="rounded-full border border-magic-border/60 bg-magic-soft px-2.5 py-0.5 text-[11px] font-bold text-ink tabular-nums">
             {restaurant.matching_safe_dishes_count} safe dishes
           </span>
         ) : null}

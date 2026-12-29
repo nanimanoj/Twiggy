@@ -475,9 +475,9 @@ export function GenieChatbotWidget({
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open Ask Genie chatbot"
-          className="inline-flex items-center gap-2 rounded-full bg-slate-900 px-4 py-3 text-sm font-bold text-white shadow-xl shadow-slate-900/30 transition hover:-translate-y-0.5 hover:bg-slate-800"
+          className="tg-genie-glow group inline-flex items-center gap-2 rounded-full border border-magic/40 bg-ink px-4 py-3 text-sm font-bold text-white shadow-xl shadow-ink/30 transition-all duration-300 hover:-translate-y-0.5 hover:bg-ink-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-cream"
         >
-          <Sparkles className="h-4 w-4 text-brand-400" />
+          <Sparkles className="h-4 w-4 text-magic transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
           <span>Ask Genie</span>
         </button>
       )}

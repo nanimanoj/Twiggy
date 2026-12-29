@@ -15,8 +15,20 @@ describe("RegisterPage", () => {
 
   it("renders split-screen branding and submits simplified registration payload", async () => {
     const user = userEvent.setup();
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      if (String(input).includes("/api/auth/config")) {
+        return new Response(
+          JSON.stringify({
+            google_enabled: false,
+            google_client_id: null,
+            phone_otp_enabled: false,
+            otp_expiry_seconds: 300,
+            otp_resend_cooldown_seconds: 60,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response(
         JSON.stringify({
           token: "reg-jwt-token",
           token_type: "bearer",
@@ -40,8 +52,8 @@ describe("RegisterPage", () => {
           },
         }),
         { status: 201, headers: { "Content-Type": "application/json" } }
-      )
-    );
+      );
+    });
 
     render(
       <MemoryRouter>
@@ -60,9 +72,11 @@ describe("RegisterPage", () => {
 
     await user.click(screen.getByRole("button", { name: /Create Account/i }));
 
-    expect(fetchSpy.mock.calls.length).toBeGreaterThanOrEqual(1);
-    const [url, init] = fetchSpy.mock.calls[0];
-    expect(String(url)).toMatch(/\/api\/auth\/register$/);
+    const registerCall = fetchSpy.mock.calls.find(([url]) =>
+      String(url).match(/\/api\/auth\/register$/)
+    );
+    expect(registerCall).toBeDefined();
+    const [, init] = registerCall!;
     expect(JSON.parse(String(init?.body))).toEqual({
       full_name: "Aarav Sharma",
       email: "aarav@example.com",
@@ -78,8 +92,20 @@ describe("RegisterPage", () => {
 
   it("displays API error banner cleanly when registration fails", async () => {
     const user = userEvent.setup();
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      new Response(
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
+      if (String(input).includes("/api/auth/config")) {
+        return new Response(
+          JSON.stringify({
+            google_enabled: false,
+            google_client_id: null,
+            phone_otp_enabled: false,
+            otp_expiry_seconds: 300,
+            otp_resend_cooldown_seconds: 60,
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response(
         JSON.stringify({
           error: {
             code: "EMAIL_ALREADY_EXISTS",
@@ -88,8 +114,8 @@ describe("RegisterPage", () => {
           },
         }),
         { status: 409, headers: { "Content-Type": "application/json" } }
-      )
-    );
+      );
+    });
 
     render(
       <MemoryRouter>

@@ -1,19 +1,22 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
+  AlertCircle,
   ChevronLeft,
   ChevronRight,
   Clock,
   Flame,
   Info,
   MapPin,
+  RefreshCw,
   Search,
   ShieldCheck,
   Sparkles,
   Star,
   UtensilsCrossed,
   Wallet,
+  X,
 } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { Button } from "../components/common/Button";
 import { CardSkeleton, EmptyState } from "../components/common/EmptyState";
@@ -60,6 +63,7 @@ export function DiscoverPage() {
   const { user, updateProfile } = useAuth();
   const { refreshCart } = useCart();
   const { pushToast } = useToast();
+  const navigate = useNavigate();
   const [city, setCity] = useState(user?.profile.city || "Bengaluru");
   const [dietChoice, setDietChoice] = useState<DietChoice>(() =>
     resolveDietChoice(user?.id, user?.profile.diet)
@@ -67,6 +71,7 @@ export function DiscoverPage() {
   const [isUpdatingDiet, setIsUpdatingDiet] = useState(false);
   const [cuisine, setCuisine] = useState("");
   const [query, setQuery] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
   const [maxPrice, setMaxPrice] = useState("");
   const [maxEta, setMaxEta] = useState("");
   const [openOnly, setOpenOnly] = useState(true);
@@ -78,11 +83,42 @@ export function DiscoverPage() {
   const foodCarouselRef = useRef<HTMLDivElement | null>(null);
   const topChainsRef = useRef<HTMLDivElement | null>(null);
   const restaurantsSectionRef = useRef<HTMLElement | null>(null);
+  const searchWrapperRef = useRef<HTMLDivElement | null>(null);
 
   const topRestaurants = (data?.restaurants ?? [])
     .slice()
     .sort((a, b) => b.rating - a.rating)
     .slice(0, 8);
+
+  const searchSuggestions = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return { restaurants: [], categories: [] };
+    const matchingRestaurants = (data?.restaurants ?? [])
+      .filter(
+        (r) =>
+          r.name.toLowerCase().includes(q) ||
+          r.cuisine.toLowerCase().includes(q) ||
+          r.description.toLowerCase().includes(q)
+      )
+      .slice(0, 4);
+    const matchingCategories = FOOD_CATEGORIES.filter(
+      (c) =>
+        c.label.toLowerCase().includes(q) ||
+        (c.cuisine && c.cuisine.toLowerCase().includes(q)) ||
+        (c.query && c.query.toLowerCase().includes(q))
+    ).slice(0, 4);
+    return { restaurants: matchingRestaurants, categories: matchingCategories };
+  }, [query, data?.restaurants]);
+
+  useEffect(() => {
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (searchWrapperRef.current && !searchWrapperRef.current.contains(event.target as Node)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, []);
 
   useEffect(() => {
     if (user?.profile.city) {
@@ -155,6 +191,7 @@ export function DiscoverPage() {
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
     setActiveCategory("");
+    setSearchFocused(false);
     void fetchRestaurants();
     scrollToRestaurants();
   };
@@ -183,11 +220,15 @@ export function DiscoverPage() {
 
   return (
     <div className="space-y-10">
-      {/* 1. Authentic Food-First Header (Clean Swiggy / Zomato Style) */}
-      <section className="border-b border-ink-200/80 pb-6">
-        <div className="flex flex-col gap-5">
-          {/* Top greeting + active safety pills */}
-          <div className="flex flex-wrap items-end justify-between gap-3">
+      {/* 1. Original Twiggy Genie Hero & Smart Search */}
+      <section className="relative rounded-3xl border border-ink-200/70 bg-gradient-to-br from-white via-cream to-magic-soft/40 p-5 shadow-sm shadow-ink/5 sm:p-7">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 overflow-hidden rounded-full bg-brand-500/10 blur-3xl"
+        />
+        <div className="relative z-10 flex flex-col gap-5">
+          {/* Top greeting + dietary selector */}
+          <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600">
                 <MapPin className="h-3.5 w-3.5 shrink-0" />
@@ -198,7 +239,7 @@ export function DiscoverPage() {
                   id="discover-city-select"
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="cursor-pointer rounded-full border border-brand-200 bg-brand-50/70 px-2.5 py-0.5 text-xs font-bold text-brand-700 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-200"
+                  className="cursor-pointer rounded-full border border-brand-200 bg-brand-50/80 px-2.5 py-0.5 text-xs font-bold text-brand-700 transition hover:border-brand-300 focus-visible:border-brand-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300"
                 >
                   {SUPPORTED_CITIES.map((c) => (
                     <option key={c} value={c}>
@@ -207,16 +248,19 @@ export function DiscoverPage() {
                   ))}
                 </select>
               </div>
-              <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+              <h1 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
                 What would you like to eat today?
               </h1>
+              <p className="mt-1 text-sm text-ink-600">
+                Fresh kitchens in {city}, filtered automatically to your dietary &amp; safety rules.
+              </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
               <div
                 role="group"
                 aria-label="Choose dietary preference"
-                className="inline-flex rounded-full border border-ink-200 bg-white p-0.5 shadow-sm"
+                className="inline-flex rounded-full border border-ink-200/90 bg-white p-1 shadow-sm"
               >
                 {DIET_CHOICES.map((opt) => {
                   const active = dietChoice === opt.value;
@@ -227,10 +271,10 @@ export function DiscoverPage() {
                       disabled={isUpdatingDiet}
                       aria-pressed={active}
                       onClick={() => void handleDietChange(opt.value)}
-                      className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-1 ${
                         active
-                          ? "bg-brand-500 text-white"
-                          : "text-ink-600 hover:text-ink"
+                          ? "bg-brand-500 text-white shadow-sm shadow-brand-500/25"
+                          : "text-ink-600 hover:bg-cream hover:text-ink"
                       }`}
                     >
                       {opt.label}
@@ -241,45 +285,139 @@ export function DiscoverPage() {
             </div>
           </div>
 
-          {/* Authentic full-width search bar */}
-          <form
-            onSubmit={handleSearchSubmit}
-            className="grid gap-2 rounded-2xl border border-ink-200 bg-white p-1.5 shadow-sm sm:grid-cols-12"
-          >
-            <div className="relative flex items-center sm:col-span-3">
-              <MapPin className="pointer-events-none absolute left-3 h-4 w-4 text-brand-500" />
-              <select
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                aria-label="Select delivery city"
-                className="w-full rounded-xl bg-transparent py-2.5 pl-9 pr-3 text-sm font-bold text-ink focus:bg-cream focus:outline-none"
+          {/* Premium full-width search bar with live suggestions */}
+          <div ref={searchWrapperRef} className="relative">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="grid gap-2 rounded-2xl border border-ink-200/90 bg-white p-1.5 shadow-md shadow-ink/[0.04] transition-all focus-within:border-brand-400 focus-within:ring-4 focus-within:ring-brand-500/10 sm:grid-cols-12"
+            >
+              <div className="relative flex items-center sm:col-span-3">
+                <MapPin className="pointer-events-none absolute left-3 h-4 w-4 text-brand-500" />
+                <select
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  aria-label="Select delivery city"
+                  className="w-full cursor-pointer rounded-xl bg-transparent py-2.5 pl-9 pr-3 text-sm font-bold text-ink focus-visible:bg-cream focus-visible:outline-none"
+                >
+                  {SUPPORTED_CITIES.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="relative flex items-center sm:col-span-7 sm:border-l sm:border-ink-200/80 sm:pl-2">
+                <Search className="pointer-events-none absolute left-3 h-4 w-4 text-ink-400" />
+                <input
+                  type="text"
+                  value={query}
+                  onFocus={() => setSearchFocused(true)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setSearchFocused(true);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") setSearchFocused(false);
+                  }}
+                  placeholder="Search for restaurants, biryani, dosa, paneer..."
+                  aria-label="Search restaurants or dishes"
+                  className="w-full rounded-xl bg-transparent py-2.5 pl-9 pr-8 text-sm font-medium text-ink placeholder:text-ink-400 focus:bg-cream/60 focus:outline-none"
+                />
+                {query ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery("");
+                      setSearchFocused(false);
+                    }}
+                    aria-label="Clear search"
+                    className="absolute right-2.5 rounded-full p-1 text-ink-400 transition hover:bg-ink-100 hover:text-ink"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                ) : null}
+              </div>
+
+              <Button type="submit" size="md" className="rounded-xl shadow-sm shadow-brand-500/20 sm:col-span-2">
+                Search
+              </Button>
+            </form>
+
+            {searchFocused &&
+            query.trim().length > 0 &&
+            (searchSuggestions.restaurants.length > 0 ||
+              searchSuggestions.categories.length > 0) ? (
+              <div
+                role="listbox"
+                aria-label="Search suggestions"
+                className="absolute left-0 right-0 top-full z-20 mt-2 overflow-hidden rounded-2xl border border-ink-200/90 bg-white p-2 shadow-xl shadow-ink/10"
               >
-                {SUPPORTED_CITIES.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="relative flex items-center sm:col-span-7 sm:border-l sm:border-ink-200 sm:pl-2">
-              <Search className="pointer-events-none absolute left-3 h-4 w-4 text-ink-400" />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search for restaurants, biryani, dosa, paneer..."
-                className="w-full rounded-xl bg-transparent py-2.5 pl-9 pr-3 text-sm font-medium text-ink placeholder:text-ink-400 focus:bg-cream focus:outline-none"
-              />
-            </div>
-
-            <Button type="submit" size="md" className="rounded-xl sm:col-span-2">
-              Search
-            </Button>
-          </form>
+                {searchSuggestions.categories.length > 0 ? (
+                  <div className="mb-1">
+                    <p className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-ink-400">
+                      Categories
+                    </p>
+                    <div className="flex flex-wrap gap-1.5 px-2 pb-1.5">
+                      {searchSuggestions.categories.map((cat) => (
+                        <button
+                          key={cat.label}
+                          type="button"
+                          onClick={() => {
+                            setSearchFocused(false);
+                            handleCategoryClick(cat);
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-cream px-2.5 py-1 text-xs font-semibold text-ink transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+                        >
+                          <img
+                            src={cat.image}
+                            alt=""
+                            className="h-4 w-4 rounded-full object-cover"
+                          />
+                          {cat.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+                {searchSuggestions.restaurants.length > 0 ? (
+                  <div>
+                    <p className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-ink-400">
+                      Restaurants in {city}
+                    </p>
+                    <ul className="space-y-0.5">
+                      {searchSuggestions.restaurants.map((rest) => (
+                        <li key={rest.id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSearchFocused(false);
+                              navigate(`/restaurants/${encodeURIComponent(rest.id)}`);
+                            }}
+                            className="flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs transition hover:bg-brand-50/70"
+                          >
+                            <div className="min-w-0">
+                              <p className="truncate font-bold text-ink">{rest.name}</p>
+                              <p className="truncate text-[11px] text-ink-500">
+                                {rest.cuisine} • {rest.city}
+                              </p>
+                            </div>
+                            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700 tabular-nums">
+                              <Star className="h-2.5 w-2.5 fill-emerald-600 text-emerald-600" />
+                              {rest.rating.toFixed(1)}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
 
           {/* Compact active guardrail notice + quick collection pills */}
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
@@ -292,10 +430,10 @@ export function DiscoverPage() {
                   setOpenOnly(true);
                   scrollToRestaurants();
                 }}
-                className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-semibold shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
                   maxEta === "30"
                     ? "border-brand-500 bg-brand-50 text-brand-700"
-                    : "border-ink-200 bg-white text-ink-700 hover:border-brand-300"
+                    : "border-ink-200/90 bg-white text-ink-700 hover:border-brand-300 hover:bg-brand-50/40"
                 }`}
               >
                 <Clock className="h-3.5 w-3.5 text-emerald-600" />
@@ -312,10 +450,10 @@ export function DiscoverPage() {
                   setOpenOnly(true);
                   scrollToRestaurants();
                 }}
-                className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-semibold shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
                   maxPrice === "250"
                     ? "border-brand-500 bg-brand-50 text-brand-700"
-                    : "border-ink-200 bg-white text-ink-700 hover:border-brand-300"
+                    : "border-ink-200/90 bg-white text-ink-700 hover:border-brand-300 hover:bg-brand-50/40"
                 }`}
               >
                 <Wallet className="h-3.5 w-3.5 text-brand-600" />
@@ -332,10 +470,10 @@ export function DiscoverPage() {
                   setOpenOnly(true);
                   scrollToRestaurants();
                 }}
-                className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-semibold shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
                   cuisine === "Biryani"
                     ? "border-brand-500 bg-brand-50 text-brand-700"
-                    : "border-ink-200 bg-white text-ink-700 hover:border-brand-300"
+                    : "border-ink-200/90 bg-white text-ink-700 hover:border-brand-300 hover:bg-brand-50/40"
                 }`}
               >
                 <Flame className="h-3.5 w-3.5 text-orange-500" />
@@ -352,10 +490,10 @@ export function DiscoverPage() {
                   setOpenOnly(true);
                   scrollToRestaurants();
                 }}
-                className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 font-semibold transition ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-semibold shadow-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
                   cuisine === "South Indian"
                     ? "border-brand-500 bg-brand-50 text-brand-700"
-                    : "border-ink-200 bg-white text-ink-700 hover:border-brand-300"
+                    : "border-ink-200/90 bg-white text-ink-700 hover:border-brand-300 hover:bg-brand-50/40"
                 }`}
               >
                 <Star className="h-3.5 w-3.5 text-amber-500" />
@@ -363,7 +501,7 @@ export function DiscoverPage() {
               </button>
             </div>
 
-            <span className="inline-flex items-center gap-1.5 text-ink-500">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200/70 bg-emerald-50/70 px-3 py-1 font-semibold text-emerald-800">
               <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
               <span>
                 {user?.profile.allergens.length
@@ -394,7 +532,7 @@ export function DiscoverPage() {
               type="button"
               onClick={() => scrollCarousel(foodCarouselRef, -1)}
               aria-label="Scroll food categories left"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-ink-200 bg-ink-100/80 text-ink transition hover:border-brand-400 hover:bg-white hover:text-brand-600"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-ink-200 bg-white text-ink shadow-sm transition hover:border-brand-400 hover:bg-brand-50 hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -402,7 +540,7 @@ export function DiscoverPage() {
               type="button"
               onClick={() => scrollCarousel(foodCarouselRef, 1)}
               aria-label="Scroll food categories right"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-ink-200 bg-ink-100/80 text-ink transition hover:border-brand-400 hover:bg-white hover:text-brand-600"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-ink-200 bg-white text-ink shadow-sm transition hover:border-brand-400 hover:bg-brand-50 hover:text-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
@@ -411,7 +549,7 @@ export function DiscoverPage() {
 
         <div
           ref={foodCarouselRef}
-          className="no-scrollbar flex gap-4 overflow-x-auto scroll-smooth pb-2"
+          className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-0.5 pb-2 pt-1"
         >
           {FOOD_CATEGORIES.map((cat) => {
             const isActive = activeCategory === cat.label;
@@ -419,11 +557,12 @@ export function DiscoverPage() {
               <button
                 key={cat.label}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => handleCategoryClick(cat)}
-                className="group flex w-28 shrink-0 flex-col items-center gap-2 text-center focus:outline-none sm:w-32"
+                className="group flex w-28 shrink-0 snap-start flex-col items-center gap-2.5 rounded-2xl p-1 text-center transition-transform active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:w-32"
               >
                 <div
-                  className={`relative h-24 w-24 overflow-hidden rounded-full border-2 shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-md sm:h-28 sm:w-28 ${
+                  className={`relative aspect-square h-24 w-24 overflow-hidden rounded-full border-2 bg-cream-200 shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-md sm:h-28 sm:w-28 ${
                     isActive
                       ? "border-brand-500 ring-4 ring-brand-500/20"
                       : "border-white group-hover:border-brand-300"
@@ -433,11 +572,11 @@ export function DiscoverPage() {
                     src={cat.image}
                     alt={cat.label}
                     loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                    className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
                   />
                 </div>
                 <span
-                  className={`text-xs font-bold leading-tight ${
+                  className={`text-xs font-bold leading-tight transition-colors ${
                     isActive ? "text-brand-600" : "text-ink group-hover:text-brand-600"
                   }`}
                 >
@@ -449,8 +588,22 @@ export function DiscoverPage() {
         </div>
       </section>
 
-      {/* 3b. Iconic Swiggy / Zomato "Top restaurant chains in <city>" Horizontal Row */}
-      {topRestaurants.length > 0 ? (
+      {/* 3b. Top restaurant chains in <city> Horizontal Row */}
+      {isLoading && !data ? (
+        <section aria-hidden="true" className="space-y-4 border-t border-ink-200/80 pt-8">
+          <div className="space-y-1.5">
+            <div className="tg-shimmer h-6 w-64 rounded-full bg-ink-200/70" />
+            <div className="tg-shimmer h-3 w-52 rounded-full bg-ink-100" />
+          </div>
+          <div className="no-scrollbar flex gap-5 overflow-x-auto pb-2">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="w-[272px] shrink-0 sm:w-[292px]">
+                <CardSkeleton />
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : topRestaurants.length > 0 ? (
         <section
           aria-label={`Top restaurant chains in ${city}`}
           className="space-y-4 border-t border-ink-200/80 pt-8"
@@ -594,12 +747,34 @@ export function DiscoverPage() {
         </div>
 
         {error ? (
-          <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-            {error}
+          <div
+            role="alert"
+            className="flex flex-col items-center justify-between gap-4 rounded-3xl border border-rose-200 bg-rose-50/90 p-6 text-center shadow-sm sm:flex-row sm:text-left"
+          >
+            <div className="flex flex-col items-center gap-3 sm:flex-row">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-rose-600 shadow-sm">
+                <AlertCircle className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-sm font-bold text-rose-900">
+                  Couldn&apos;t load restaurants right now
+                </p>
+                <p className="mt-0.5 text-xs text-rose-700">{error}</p>
+              </div>
+            </div>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => void fetchRestaurants()}
+              className="shrink-0 rounded-full border-rose-200 bg-white text-rose-700 hover:bg-rose-100"
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Try again
+            </Button>
           </div>
         ) : isLoading ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }).map((_, i) => (
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {Array.from({ length: 8 }).map((_, i) => (
               <CardSkeleton key={i} />
             ))}
           </div>

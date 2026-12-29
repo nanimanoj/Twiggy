@@ -14,7 +14,7 @@ const SIZE_CLASSES: Record<NonNullable<TwiggyGenieLogoProps["size"]>, string> = 
 export function TwiggyGenieLogo({ size = "md", className = "" }: TwiggyGenieLogoProps) {
   return (
     <span
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-md shadow-brand-500/25 ${SIZE_CLASSES[size]} ${className}`}
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-brand-500 via-brand-500 to-amber-500 text-white shadow-md shadow-brand-500/25 ring-1 ring-white/30 transition-transform duration-300 hover:scale-105 ${SIZE_CLASSES[size]} ${className}`}
     >
       <svg
         viewBox="0 0 48 48"
