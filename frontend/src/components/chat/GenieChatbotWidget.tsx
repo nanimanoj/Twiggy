@@ -234,12 +234,12 @@ export function GenieChatbotWidget({
         <div
           role="dialog"
           aria-label="Twiggy Genie Assistant"
-          className="flex h-[540px] max-h-[82vh] w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/25 sm:w-[400px]"
+          className="tg-genie-open flex h-[540px] max-h-[82vh] w-[calc(100vw-2rem)] origin-bottom-right flex-col overflow-hidden rounded-3xl border border-brand-200/80 bg-white shadow-2xl shadow-brand-500/20 sm:w-[400px]"
         >
           {/* Dark Header matching reference */}
-          <div className="flex items-center justify-between bg-slate-900 px-4 py-3 text-white">
+          <div className="tg-genie-header-shimmer flex items-center justify-between bg-slate-900 px-4 py-3 text-white">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-500/20 text-brand-300 ring-1 ring-white/15">
+              <div className="tg-genie-icon-pop flex h-8 w-8 items-center justify-center rounded-xl bg-brand-500/25 text-amber-300 ring-1 ring-amber-300/30">
                 <Sparkles className="h-4 w-4" />
               </div>
               <div className="leading-tight">

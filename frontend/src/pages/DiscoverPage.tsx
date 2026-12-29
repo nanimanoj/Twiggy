@@ -238,13 +238,6 @@ export function DiscoverPage() {
                   );
                 })}
               </div>
-
-              <Link to="/chat">
-                <Button variant="secondary" size="sm" className="rounded-full border-brand-200 text-brand-700 hover:bg-brand-50">
-                  <Sparkles className="h-3.5 w-3.5 text-brand-500" />
-                  Ask Genie
-                </Button>
-              </Link>
             </div>
           </div>
 

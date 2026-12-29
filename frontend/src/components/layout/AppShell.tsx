@@ -91,6 +91,32 @@ export function AppShell() {
               <Compass className="h-4 w-4" />
               Discover
             </NavLink>
+            {location.pathname !== "/chat" ? (
+              <button
+                type="button"
+                onClick={() => setGenieOpen((prev) => !prev)}
+                className={`group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-sm font-semibold transition-all duration-200 lg:px-3.5 ${
+                  genieOpen
+                    ? "bg-gradient-to-r from-brand-500 to-amber-500 text-white shadow-md shadow-brand-500/30 ring-2 ring-amber-300/60"
+                    : "text-ink-600 hover:bg-brand-50 hover:text-brand-700"
+                }`}
+                aria-label="Ask Genie"
+                aria-expanded={genieOpen}
+                title="Ask Genie"
+              >
+                <Sparkles
+                  className={`h-4 w-4 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110 ${
+                    genieOpen ? "tg-genie-icon-pop text-amber-100" : "text-brand-500"
+                  }`}
+                />
+                <span>Genie</span>
+              </button>
+            ) : (
+              <NavLink to="/chat" className={navLinkClass}>
+                <Sparkles className="h-4 w-4" />
+                Genie
+              </NavLink>
+            )}
             <NavLink to="/orders" className={navLinkClass}>
               <ReceiptText className="h-4 w-4" />
               Orders
@@ -102,17 +128,6 @@ export function AppShell() {
           </nav>
 
           <div className="flex items-center gap-2">
-            {location.pathname !== "/chat" ? (
-              <button
-                type="button"
-                onClick={() => setGenieOpen((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-brand-600 px-3.5 py-2 text-sm font-bold text-white shadow-sm shadow-brand-600/25 transition hover:bg-brand-700"
-                aria-label="Ask Genie"
-              >
-                <Sparkles className="h-4 w-4" />
-                <span>Ask Genie</span>
-              </button>
-            ) : null}
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
