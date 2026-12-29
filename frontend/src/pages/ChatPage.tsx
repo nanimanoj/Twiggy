@@ -44,10 +44,11 @@ interface LocalChatBubble {
 }
 
 const SUGGESTED_PROMPTS = [
-  "Order something spicy under ₹300",
-  "Veg food under ₹300, no peanuts",
-  "Show Jain options near me",
-  "Track my latest order",
+  "Find biryani near me",
+  "Show vegetarian restaurants",
+  "Find food under ₹250",
+  "Recommend Jain-friendly food",
+  "Add two dosas to my cart",
 ];
 
 const TOOL_LABELS: Record<string, string> = {

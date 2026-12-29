@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 
+import { ErrorBoundary } from "./components/common/ErrorBoundary";
 import { AppShell } from "./components/layout/AppShell";
 import { ProtectedRoute } from "./components/layout/ProtectedRoute";
 import { AuthProvider } from "./contexts/AuthContext";
@@ -20,35 +21,37 @@ import { RestaurantPage } from "./pages/RestaurantPage";
 
 export function App() {
   return (
-    <ToastProvider>
-      <AuthProvider>
-        <CartProvider>
-          <BrowserRouter>
-            <Routes>
-              <Route path="/welcome" element={<LandingPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
+    <ErrorBoundary>
+      <ToastProvider>
+        <AuthProvider>
+          <CartProvider>
+            <BrowserRouter>
+              <Routes>
+                <Route path="/welcome" element={<LandingPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
 
-              <Route element={<ProtectedRoute />}>
-                <Route element={<AppShell />}>
-                  <Route path="/" element={<DiscoverPage />} />
-                  <Route path="/restaurants/:restaurantId" element={<RestaurantPage />} />
-                  <Route path="/cart" element={<CartPage />} />
-                  <Route path="/payment" element={<PaymentPage />} />
-                  <Route path="/orders" element={<OrdersPage />} />
-                  <Route path="/orders/:orderId" element={<OrderDetailPage />} />
-                  <Route path="/orders/:orderId/track" element={<OrderTrackingPage />} />
-                  <Route path="/profile" element={<ProfilePage />} />
-                  <Route path="/chat" element={<ChatPage />} />
+                <Route element={<ProtectedRoute />}>
+                  <Route element={<AppShell />}>
+                    <Route path="/" element={<DiscoverPage />} />
+                    <Route path="/restaurants/:restaurantId" element={<RestaurantPage />} />
+                    <Route path="/cart" element={<CartPage />} />
+                    <Route path="/payment" element={<PaymentPage />} />
+                    <Route path="/orders" element={<OrdersPage />} />
+                    <Route path="/orders/:orderId" element={<OrderDetailPage />} />
+                    <Route path="/orders/:orderId/track" element={<OrderTrackingPage />} />
+                    <Route path="/profile" element={<ProfilePage />} />
+                    <Route path="/chat" element={<ChatPage />} />
+                  </Route>
                 </Route>
-              </Route>
 
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-          </BrowserRouter>
-        </CartProvider>
-      </AuthProvider>
-    </ToastProvider>
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </BrowserRouter>
+          </CartProvider>
+        </AuthProvider>
+      </ToastProvider>
+    </ErrorBoundary>
   );
 }
 

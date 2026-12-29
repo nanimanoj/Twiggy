@@ -161,7 +161,7 @@ export function AppShell() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6">
+      <main key={location.pathname} className="tg-page-fade mx-auto max-w-6xl px-4 py-6">
         <Outlet />
       </main>
 

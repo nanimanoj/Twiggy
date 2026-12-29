@@ -46,10 +46,11 @@ function getSpeechRecognitionCtor(): (new () => BrowserSpeechRecognition) | null
 }
 
 const QUICK_PROMPTS = [
-  "Find me a veg dinner under ₹250",
-  "Find me a Jain-friendly dish",
-  "Show my cart",
-  "Track my latest order",
+  "Find biryani near me",
+  "Show vegetarian restaurants",
+  "Find food under ₹250",
+  "Recommend Jain-friendly food",
+  "Add two dosas to my cart",
 ];
 
 interface GenieChatbotWidgetProps {

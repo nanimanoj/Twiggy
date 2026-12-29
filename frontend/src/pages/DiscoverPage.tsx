@@ -72,6 +72,16 @@ export function DiscoverPage() {
   const [cuisine, setCuisine] = useState("");
   const [query, setQuery] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
+  const [recentSearches, setRecentSearches] = useState<string[]>(() => {
+    try {
+      const raw = localStorage.getItem("twiggy_recent_searches");
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter((s): s is string => typeof s === "string").slice(0, 5) : [];
+    } catch {
+      return [];
+    }
+  });
   const [maxPrice, setMaxPrice] = useState("");
   const [maxEta, setMaxEta] = useState("");
   const [openOnly, setOpenOnly] = useState(true);
@@ -188,10 +198,25 @@ export function DiscoverPage() {
     ref.current?.scrollBy({ left: dir * 320, behavior: "smooth" });
   };
 
+  const recordRecentSearch = (term: string) => {
+    const cleaned = term.trim();
+    if (!cleaned) return;
+    setRecentSearches((prev) => {
+      const next = [cleaned, ...prev.filter((item) => item.toLowerCase() !== cleaned.toLowerCase())].slice(0, 5);
+      try {
+        localStorage.setItem("twiggy_recent_searches", JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
+
   const handleSearchSubmit = (e: FormEvent) => {
     e.preventDefault();
     setActiveCategory("");
     setSearchFocused(false);
+    recordRecentSearch(query);
     void fetchRestaurants();
     scrollToRestaurants();
   };
@@ -345,6 +370,53 @@ export function DiscoverPage() {
             </form>
 
             {searchFocused &&
+            query.trim().length === 0 &&
+            recentSearches.length > 0 ? (
+              <div
+                role="listbox"
+                aria-label="Recent searches"
+                className="absolute left-0 right-0 top-full z-20 mt-2 overflow-hidden rounded-2xl border border-ink-200/90 bg-white p-3 shadow-xl shadow-ink/10"
+              >
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-ink-400">
+                    Recent Searches
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRecentSearches([]);
+                      try {
+                        localStorage.removeItem("twiggy_recent_searches");
+                      } catch {
+                        // Ignore storage errors
+                      }
+                    }}
+                    className="text-[11px] font-semibold text-brand-600 hover:underline"
+                  >
+                    Clear
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {recentSearches.map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      onClick={() => {
+                        setQuery(term);
+                        setActiveCategory("");
+                        setSearchFocused(false);
+                        recordRecentSearch(term);
+                        scrollToRestaurants();
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-ink-200 bg-cream px-3 py-1 text-xs font-semibold text-ink transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
+                    >
+                      <Clock className="h-3 w-3 text-ink-400" />
+                      {term}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : searchFocused &&
             query.trim().length > 0 &&
             (searchSuggestions.restaurants.length > 0 ||
               searchSuggestions.categories.length > 0) ? (

@@ -138,7 +138,7 @@ export function CartPage() {
                         )
                       }
                       aria-label={`Decrease quantity of ${item.name}`}
-                      className="rounded p-0.5 hover:bg-white"
+                      className="rounded p-0.5 transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                     >
                       <Minus className="h-3.5 w-3.5" />
                     </button>
@@ -153,7 +153,7 @@ export function CartPage() {
                         )
                       }
                       aria-label={`Increase quantity of ${item.name}`}
-                      className="rounded p-0.5 hover:bg-white"
+                      className="rounded p-0.5 transition hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>
@@ -168,7 +168,7 @@ export function CartPage() {
                         pushToast("error", err instanceof ApiError ? err.message : "Remove failed.")
                       )
                     }
-                    className="rounded p-1 text-ink-400 hover:bg-rose-50 hover:text-rose-600"
+                    className="rounded p-1 text-ink-400 transition hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                     aria-label={`Remove ${item.name}`}
                   >
                     <Trash2 className="h-4 w-4" />

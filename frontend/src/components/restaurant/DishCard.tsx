@@ -19,9 +19,9 @@ export function DishCard({
 
   return (
     <div
-      className={`flex flex-col justify-between rounded-2xl border p-4 transition-all ${
+      className={`group flex flex-col justify-between rounded-2xl border p-4 transition-all duration-200 ${
         canOrder
-          ? "border-ink-200/80 bg-white shadow-sm shadow-ink/5 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md"
+          ? "border-ink-200/80 bg-white shadow-sm shadow-ink/5 hover:-translate-y-0.5 hover:border-brand-300 hover:shadow-md hover:shadow-ink/10"
           : "border-rose-200 bg-rose-50/50"
       }`}
     >

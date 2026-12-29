@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { ChevronRight, MapPin, ReceiptText } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { AlertCircle, ChevronRight, MapPin, ReceiptText, RefreshCw } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { Badge } from "../components/common/Badge";
@@ -22,36 +22,48 @@ export function OrdersPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      setIsLoading(true);
-      setError(null);
-      try {
-        const res = await apiRequest<OrderListResponse>("/api/orders?limit=30");
-        if (active) setOrders(res.orders);
-      } catch (err) {
-        if (active) setError(err instanceof ApiError ? err.message : "Could not load orders.");
-      } finally {
-        if (active) setIsLoading(false);
-      }
-    };
-    void load();
-    return () => {
-      active = false;
-    };
+  const loadOrders = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const res = await apiRequest<OrderListResponse>("/api/orders?limit=30");
+      setOrders(res.orders);
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Could not load orders.");
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    void loadOrders();
+  }, [loadOrders]);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
       <div>
         <h1 className="text-2xl font-extrabold text-ink-900">Your Orders</h1>
-        <p className="text-sm text-ink-600">Track live progress or review past snapshots.</p>
+        <p className="text-sm text-ink-600">Track progress or review past order snapshots.</p>
       </div>
 
       {error ? (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
-          {error}
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800 shadow-sm"
+        >
+          <span className="inline-flex items-center gap-2.5">
+            <AlertCircle className="h-5 w-5 shrink-0 text-rose-600" />
+            {error}
+          </span>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => void loadOrders()}
+            className="rounded-full border-rose-200 bg-white text-rose-700 hover:bg-rose-100"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Try again
+          </Button>
         </div>
       ) : isLoading ? (
         <div className="space-y-3">
