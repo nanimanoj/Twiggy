@@ -163,8 +163,9 @@ export function GoogleSignInPanel({
           {mode === "register" ? "Sign up with Google" : "Continue with Google"}
         </h3>
         <p className="mt-1 text-xs leading-relaxed text-ink-600">
-          Uses the official Google Identity Services flow. Your Google ID token is verified
-          cryptographically on the backend — we never trust client-side profile data.
+          {mode === "register"
+            ? "Sign up securely with your Google account."
+            : "Sign in securely with your Google account."}
         </p>
 
         {canRenderButton ? (
